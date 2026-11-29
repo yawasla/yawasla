@@ -22,20 +22,6 @@
             {{ icon('arrow-square-out') }}<span class="d-none d-md-inline ms-1">{{ 'Open the site'|trans }}</span>
         </a>
         <div class="ms-auto d-flex align-items-center gap-2">
-            <form method="post" data-shader-ui="form" action="{{ path('admin_maintenance') }}">
-                {{ csrf() }}
-                <input type="hidden" name="back" value="{{ canonical }}">
-                <button type="submit" class="btn btn-sm {{ admin.maintenance ? 'btn-warning' : 'admin-ghost' }}" aria-pressed="{{ admin.maintenance ? 'true' : 'false' }}">
-                    {{ icon('wrench') }}<span class="d-none d-md-inline ms-1">{{ 'Maintenance'|trans }}</span>
-                </button>
-            </form>
-            <form method="post" data-shader-ui="form" action="{{ path('admin_cache') }}">
-                {{ csrf() }}
-                <input type="hidden" name="back" value="{{ canonical }}">
-                <button type="submit" class="btn btn-sm admin-ghost">
-                    {{ icon('broom') }}<span class="d-none d-md-inline ms-1">{{ 'Clear cache'|trans }}</span>
-                </button>
-            </form>
             {% set localeUrls = locale_urls() %}
             {% if localeUrls %}
                 <div class="dropdown">

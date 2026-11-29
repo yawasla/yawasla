@@ -25,6 +25,7 @@ final class OrganizationController extends AbstractAdminController
 
         return $this->render('admin/organizations.twig', [
             'main' => $main,
+            'incomplete' => $main !== null && $model->incomplete($main),
             'secondaries' => $main === null ? [] : $model->secondaries($main['id']),
         ]);
     }

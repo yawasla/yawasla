@@ -1,0 +1,18 @@
+<section class="card shadow-sm h-100">
+    <div class="card-body p-3">
+        <h2 class="h6 mb-3">{{ icon('article') }} {{ 'Latest articles'|trans }}</h2>
+        {% if articles %}
+            <ul class="list-unstyled mb-0">
+                {% for article in articles %}
+                    <li class="d-flex align-items-center gap-2 py-1">
+                        <span class="text-truncate me-auto">{{ article.name }}</span>
+                        {% if not article.is_published %}<span class="badge text-bg-light border">{{ 'Draft'|trans }}</span>{% endif %}
+                        <span class="small text-body-secondary text-nowrap">{{ (article.published_at ?? article.created_at)|date('d/m/Y') }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="small text-body-secondary mb-0">{{ 'No articles yet.'|trans }}</p>
+        {% endif %}
+    </div>
+</section>

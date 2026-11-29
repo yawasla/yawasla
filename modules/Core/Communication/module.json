@@ -10,5 +10,6 @@
         "en": "Publication feed, push and email subscriptions, sending and digest",
         "fr": "Fil des publications, abonnements push et mail, envois et digest",
         "ar": "موجز المنشورات، الاشتراك بالإشعارات والبريد الإلكتروني، الإرسال والملخص"
-    }
+    },
+    "dashboard": {"subscribers": "wide"}
 }

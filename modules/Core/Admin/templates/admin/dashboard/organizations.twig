@@ -1,0 +1,19 @@
+<section class="card shadow-sm h-100">
+    <div class="card-body d-flex flex-column p-3">
+        <h2 class="h6 mb-3">{{ icon('buildings') }} {{ 'Organizations'|trans }}</h2>
+        {% if main %}
+            <p class="mb-0 fw-semibold">{{ main.name }}</p>
+            <p class="small text-body-secondary mb-2">{{ 'Main'|trans }}{% if main.city %} · {{ main.city }}{% endif %}</p>
+            {% if incomplete %}<p class="small text-warning-emphasis mb-2">{{ icon('warning') }} {{ 'Contact details incomplete: address, email or phone missing.'|trans }}</p>{% endif %}
+            {% if secondaries %}
+                <ul class="small ps-3 mb-0">
+                    {% for organization in secondaries %}
+                        <li class="py-1"><a href="{{ path('admin_organizations_edit', {id: organization.id}) }}">{{ organization.name }}</a>{% if organization.city %} <span class="text-body-secondary">· {{ organization.city }}</span>{% endif %}</li>
+                    {% endfor %}
+                    {% if count > secondaries|length %}<li class="text-body-secondary list-unstyled py-1">{{ '+%count% more'|trans({'%count%': count - secondaries|length}) }}</li>{% endif %}
+                </ul>
+            {% endif %}
+        {% endif %}
+        <div class="mt-auto pt-3"><a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_organizations') }}">{{ 'Manage'|trans }}</a></div>
+    </div>
+</section>

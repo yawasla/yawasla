@@ -113,9 +113,13 @@ abstract class AbstractController
         return '<i class="ph ph-' . $name . '" aria-hidden="true"></i>';
     }
 
-    private function module(string $name, string $part = 'block'): string
+    private function module(string $name, string $part = 'block', string $card = ''): string
     {
-        $class = ['block' => 'Block', 'dashboard' => 'Dashboard'][$part] ?? throw new \InvalidArgumentException('Invalid module part: ' . $part);
+        [$class, $template] = match (true) {
+            $part === 'block' && $card === '' => ['Block', 'block'],
+            $part === 'dashboard' && preg_match(Modules::CARD, $card) === 1 => ['Dashboard\\' . str_replace(' ', '', ucwords(str_replace('-', ' ', $card))), 'dashboard/' . $card],
+            default => throw new \InvalidArgumentException('Invalid module part: ' . $part . ' ' . $card),
+        };
         $module = Modules::getInstance()->get($name);
 
         if ($module === null) {
@@ -125,7 +129,7 @@ abstract class AbstractController
         $class = $module['namespace'] . $class;
         $data = class_exists($class) ? (new $class())() : [];
 
-        return $this->twig()->render($module['id'] . '/' . $part . '.twig', $data);
+        return $this->twig()->render($module['id'] . '/' . $template . '.twig', $data);
     }
 
     private function twig(): Environment

@@ -9,7 +9,7 @@ use Yawasla\Database\Connection;
 
 final class User
 {
-    private const FIELDS = ['id', 'organization_id', 'email', 'first_name', 'last_name', 'roles', 'password'];
+    private const FIELDS = ['id', 'organization_id', 'email', 'first_name', 'last_name', 'roles', 'preferences', 'password'];
 
     /** @return array<string, mixed>|null */
     public function findActive(int $id): ?array
@@ -40,6 +40,13 @@ final class User
         $this->db()->update('user', ['password' => $hash], ['id' => $id]);
     }
 
+    public function savePreference(int $id, string $name, mixed $value): void
+    {
+        $preferences = $this->decode($this->db()->get('user', 'preferences', ['id' => $id]));
+        $preferences[$name] = $value;
+        $this->db()->update('user', ['preferences' => json_encode($preferences, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE)], ['id' => $id]);
+    }
+
     /**
      * @param array<string, mixed> $where
      * @return array<string, mixed>|null
@@ -53,12 +60,20 @@ final class User
         }
 
         $user['id'] = (int) $user['id'];
-        $roles = json_decode((string) $user['roles'], true);
-        $user['roles'] = is_array($roles) ? $roles : [];
+        $user['roles'] = $this->decode($user['roles']);
+        $user['preferences'] = $this->decode($user['preferences']);
         $user['fingerprint'] = hash('sha256', (string) $user['password']);
         unset($user['password']);
 
         return $user;
+    }
+
+    /** @return array<mixed> */
+    private function decode(mixed $json): array
+    {
+        $value = is_string($json) ? json_decode($json, true) : null;
+
+        return is_array($value) ? $value : [];
     }
 
     private function db(): Medoo

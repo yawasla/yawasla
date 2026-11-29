@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Yawasla\Module\Extension\Asma;
+namespace Yawasla\Module\Extension\Asma\Dashboard;
 
 use DateTimeImmutable;
 use DateTimeZone;
 
-final class Dashboard
+final class DailyName
 {
     private const EPOCH = '0622-07-19';
 

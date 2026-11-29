@@ -1,9 +1,19 @@
 {% extends 'admin/layout.twig' %}
 
+{% block head %}{{ parent() }}{{ vite('@admin/ts/dashboard.ts') }}{% endblock %}
+
 {% block title %}{{ 'Dashboard'|trans }}{% endblock %}
 
 {% block main %}
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
-        {{ module('Asma', 'dashboard') }}
+    <form method="post" data-shader-ui="form" id="dashboard-order" action="{{ path('admin_dashboard_order') }}" data-error="{{ 'The order could not be saved.'|trans }}" data-close="{{ 'Close'|trans }}">
+        {{ csrf() }}
+    </form>
+    <div class="row g-3" data-dashboard>
+        {% for card in cards %}
+            <div class="{{ card.wide ? 'col-12 col-xl-8' : 'col-12 col-md-6 col-xl-4' }} dashboard-item" data-card="{{ card.id }}">
+                <button type="button" class="btn btn-sm dashboard-handle" title="{{ 'Move'|trans }}" hidden>{{ icon('dots-six-vertical') }}<span class="visually-hidden">{{ 'Move'|trans }} {{ card.title }}</span></button>
+                {{ module(card.module, 'dashboard', card.name) }}
+            </div>
+        {% endfor %}
     </div>
 {% endblock %}

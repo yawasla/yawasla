@@ -31,10 +31,10 @@
                         <span class="small text-body-secondary">{{ module.version }}</span>
                     </div>
                     {% if module.text %}<p class="small mt-2 mt-md-0 mb-0">{{ module.text }}</p>{% endif %}
-                    {% if module.requires %}
+                    {% if module.users %}
                         <p class="d-flex flex-wrap gap-1 mt-1 mb-0">
-                            <span class="visually-hidden">{{ 'Depends on'|trans }}</span>
-                            {% for required in module.requires %}<span class="badge rounded-pill border fw-normal {{ required.active ? 'border-success text-success-emphasis' : 'text-body-secondary' }}">{{ required.title }}</span>{% endfor %}
+                            <span class="visually-hidden">{{ 'Used by'|trans }}</span>
+                            {% for user in module.users %}<span class="badge rounded-pill border fw-normal {{ user.active ? 'border-success text-success-emphasis' : 'text-body-secondary' }}">{{ user.title }}</span>{% endfor %}
                         </p>
                     {% endif %}
                     {% if module.message[0] and module.reason not in ['locked', 'requires', 'disabled', 'not_enabled'] %}<p class="small text-body-secondary mb-0">{{ module.message[0]|trans(module.message[1]) }}</p>{% endif %}

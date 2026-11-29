@@ -13,7 +13,7 @@ use Yawasla\I18n\Translator;
 use Yawasla\Trait\Singleton;
 
 /**
- * @phpstan-type Module array{name: string, id: string, dir: string, namespace: string, core: bool, version: string, locked: bool, requires: list<string>, admin: list<array{route: string, label: string, icon: string}>, title: array<string, string>, description: array<string, string>, installed: ?string, wanted: bool, active: bool, pending: ?string, reason: string, detail: string}
+ * @phpstan-type Module array{name: string, id: string, dir: string, namespace: string, core: bool, version: string, locked: bool, requires: list<string>, admin: list<array{route: string, label: string, icon: string}>, title: array<string, string>, description: array<string, string>, dashboard: array<string, string>, installed: ?string, wanted: bool, active: bool, pending: ?string, reason: string, detail: string}
  */
 final class Modules
 {
@@ -23,9 +23,11 @@ final class Modules
 
     private const VERSION = '/^\d{1,5}\.\d{1,5}\.\d{1,5}$/';
 
-    private const KEYS = ['version', 'requires', 'locked', 'admin', 'title', 'description'];
+    private const KEYS = ['version', 'requires', 'locked', 'admin', 'title', 'description', 'dashboard'];
 
     private const ICON = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
+
+    public const CARD = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
 
     private string $root;
 
@@ -277,6 +279,7 @@ final class Modules
                     'admin' => $config['admin'] ?? [],
                     'title' => $config['title'] ?? [],
                     'description' => $config['description'] ?? [],
+                    'dashboard' => $config['dashboard'] ?? [],
                     'installed' => $installed,
                     'wanted' => $locked || ($state[$name]['active'] ?? $core),
                     'active' => false,
@@ -448,6 +451,12 @@ final class Modules
                     return [[], '"admin" entries need a route, a label and an icon'];
                 }
             }
+        }
+
+        if (array_key_exists('dashboard', $data) && (!is_array($data['dashboard']) || array_is_list($data['dashboard'])
+            || array_filter(array_keys($data['dashboard']), fn (string $card): bool => !preg_match(self::CARD, $card)) !== []
+            || array_filter($data['dashboard'], fn (mixed $size): bool => $size !== 'wide') !== [])) {
+            return [[], '"dashboard" must be an object of card names set to "wide"'];
         }
 
         foreach (['title' => 60, 'description' => 255] as $key => $max) {

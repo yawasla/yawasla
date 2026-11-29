@@ -42,6 +42,18 @@ final class Organization
         return array_values(array_filter(array_map($this->normalize(...), $rows)));
     }
 
+    /** @param array<string, mixed> $organization */
+    public function incomplete(array $organization): bool
+    {
+        foreach (['address', 'city', 'email', 'phone'] as $field) {
+            if (($organization[$field] ?? '') === '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function nameTaken(string $name, ?int $exceptId = null): bool
     {
         $name = mb_strtolower($name);

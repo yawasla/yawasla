@@ -29,22 +29,22 @@ final class ModulesController extends AbstractAdminController
         $list = array_values($modules->all());
         $locale = Translator::getInstance()->locale();
         $titles = [];
-        $needed = [];
+        $users = [];
 
         foreach ($list as $module) {
             $titles[$module['id']] = $module['title'][$locale] ?? $module['title']['en'] ?? $module['name'];
-
-            if ($module['active']) {
-                foreach ($module['requires'] as $required) {
-                    $needed[$required] = true;
-                }
-            }
         }
 
         usort($list, fn (array $a, array $b): int => [!$a['core'], mb_strtolower($titles[$a['id']])] <=> [!$b['core'], mb_strtolower($titles[$b['id']])]);
 
+        foreach ($list as $module) {
+            foreach ($module['requires'] as $required) {
+                $users[strtolower($required)][] = ['title' => $titles[$module['id']], 'active' => $module['active']];
+            }
+        }
+
         return $this->render('admin/modules.twig', [
-            'modules' => array_map(fn (array $module): array => ['message' => Modules::reason($module), 'title' => $titles[$module['id']], 'text' => $module['description'][$locale] ?? $module['description']['en'] ?? '', 'requires' => array_map(fn (string $name): array => ['title' => $titles[strtolower($name)] ?? $name, 'active' => $modules->find($name)['active'] ?? false], $module['requires']), 'needed' => isset($needed[$module['name']])] + $module, $list),
+            'modules' => array_map(fn (array $module): array => ['message' => Modules::reason($module), 'title' => $titles[$module['id']], 'text' => $module['description'][$locale] ?? $module['description']['en'] ?? '', 'users' => $users[$module['id']] ?? [], 'needed' => array_filter($users[$module['id']] ?? [], fn (array $user): bool => $user['active']) !== []] + $module, $list),
             'update' => $modules->updatePending(),
             'trash' => count(Trash::list()),
         ]);

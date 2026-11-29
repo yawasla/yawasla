@@ -18,5 +18,27 @@
                 </div>
             </div>
         </div>
+        <div class="col-12 col-lg-3 col-xl-3 mt-4 mt-lg-0">
+            <div class="card shadow-sm">
+                <div class="card-body p-4 d-grid gap-3">
+                    <form method="post" data-shader-ui="form" class="d-grid" action="{{ path('admin_maintenance') }}">
+                        {{ csrf() }}
+                        <input type="hidden" name="back" value="{{ canonical }}">
+                        <button type="submit" class="btn {{ admin.maintenance ? 'btn-warning' : 'btn-outline-secondary' }}" aria-pressed="{{ admin.maintenance ? 'true' : 'false' }}">
+                            {{ icon('wrench') }} {{ 'Maintenance'|trans }}
+                        </button>
+                        <p class="small text-body-secondary mt-2 mb-0">{{ icon('info') }} {{ 'Put the site in maintenance, still available to admins.'|trans }}</p>
+                    </form>
+                    <form method="post" data-shader-ui="form" class="d-grid" action="{{ path('admin_cache') }}">
+                        {{ csrf() }}
+                        <input type="hidden" name="back" value="{{ canonical }}">
+                        <button type="submit" class="btn btn-outline-secondary">
+                            {{ icon('broom') }} {{ 'Clear cache'|trans }}
+                        </button>
+                        <p class="small text-body-secondary mt-2 mb-0">{{ icon('info') }} {{ 'Deletes temporary files and uninstalled modules.'|trans }}</p>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 {% endblock %}

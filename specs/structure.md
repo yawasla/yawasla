@@ -20,7 +20,7 @@
 │   ├── Http/         Request (lecture de la requête), Router, Route (attribut), Vite (balises des assets)
 │   ├── I18n/         Translator, filtre Twig |trans
 │   ├── Mail/         Mailer (PHPMailer, mails de sécurité)
-│   ├── Model/        User, Token, Setting (table config), Organization
+│   ├── Model/        User, Token, Setting (table config), Organization, Publication : tables partagées ; celles d'un seul module dans son `src/Model/` (`Janaza`, `Subscription`…)
 │   ├── Trait/        Singleton
 │   ├── functions.php fonctions globales (dump()), chargées par autoload.files de Composer
 │   └── …             Notify/, Seo/ à venir

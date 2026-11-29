@@ -1,6 +1,6 @@
 # Base de données
 
-Schéma créé par `modules/Core/Main/migrations/20261031-01.php`, pour SQLite et MySQL / MariaDB. Toutes les tables du cœur sont dans les migrations de `Core/Main` ; une extension a les siennes dans son dossier `migrations/`.
+Schéma créé par `modules/Core/Main/migrations/20261231-01.php`, pour SQLite et MySQL / MariaDB. Toutes les tables du cœur sont dans les migrations de `Core/Main` ; une extension a les siennes dans son dossier `migrations/`.
 
 ## Tables
 
@@ -38,6 +38,8 @@ Schéma créé par `modules/Core/Main/migrations/20261031-01.php`, pour SQLite e
 **Jetons** : seul le hash est stocké (`token_hash`), jamais le jeton. Un jeton est valable s'il n'a pas expiré (`expired_at`) et n'a pas servi (`used_at` NULL). Il appartient soit à un utilisateur, soit à un abonné, selon `type`. Expirés ou utilisés : supprimés à la création d'un jeton.
 
 **Booléens et dates** : `is_published` / `published_at` et `is_activated` / `deactivated_at` coexistent volontairement ; le code met toujours les deux à jour ensemble.
+
+**Préférences** : `user.preferences`, objet JSON par nom de préférence (`{"dashboard": ["News", "Asma"]}`), `NULL` sans préférence. Lu avec l'utilisateur à chaque requête (`Auth::user()['preferences']`, même ligne que l'accès, rien en session) ; écrit par `User::savePreference()`. Petits réglages seulement : un gros texte serait stocké hors de la ligne par InnoDB et ralentirait chaque requête.
 
 **Modules** : activation et versions dans `data/modules.json` (`specs/modules.md`).
 

@@ -10,9 +10,10 @@
 
 {% block main %}
     {% if main %}
-        <ul class="list-group mb-4">
+        <ul class="list-group {{ incomplete ? 'mb-2' : 'mb-4' }}">
             {% include 'admin/organization-item.twig' with {organization: main} only %}
         </ul>
+        {% if incomplete %}<p class="small text-warning-emphasis mb-4">{{ icon('warning') }} {{ 'Contact details incomplete: address, email or phone missing.'|trans }}</p>{% endif %}
     {% endif %}
 
     <h2 class="h6">{{ 'Secondary organizations'|trans }}</h2>
