@@ -35,10 +35,11 @@ Table `token` (`specs/database.md`), `type` = `login` ou `reset`.
 
 ## Limitation
 
-5 tentatives (POST des formulaires de connexion et de reset) par heure et par IP (IPv6 : par bloc /64, sinon une adresse par essai contourne la limite ; `REMOTE_ADDR` seul, jamais `X-Forwarded-For` falsifiable), comptées dans un fichier sous `data/cache/`, nommé d'après le hash de l'IP (rien de la requête dans un chemin de fichier). Au-delà : plus de formulaire, et les POST sont redirigés sans être lus. `data/cache/` vidé à la mise à jour remet les compteurs à zéro.
+5 tentatives (POST des formulaires de connexion et de reset) par heure et par IP (IPv6 : par bloc /64, sinon une adresse par essai contourne la limite ; IPv4 mappée `::ffff:a.b.c.d`, donnée par un serveur en double pile : ramenée à son IPv4, sinon tous les visiteurs IPv4 partagent le même bloc /64 nul ; `REMOTE_ADDR` seul, jamais `X-Forwarded-For` falsifiable), comptées dans un fichier sous `data/cache/`, nommé d'après le hash de l'IP (rien de la requête dans un chemin de fichier). Au-delà : plus de formulaire, et les POST sont redirigés sans être lus. `data/cache/` vidé à la mise à jour remet les compteurs à zéro.
 
 - Connexion validée : compteur de l'IP qui valide supprimé
-- Compteur de plus d'une heure supprimé à la lecture, et nettoyage de tous les compteurs périmés une fois sur 100 tentatives : pas d'IP hachées gardées indéfiniment
+- Vérifier et compter se font en une seule opération (`Throttle::hit()`), sous verrou `flock` exclusif sur le fichier du compteur : sinon des POST simultanés lisent tous le même compte avant d'écrire et dépassent la limite. `hit()` refuse sans compter au-delà de 5 ; `blocked()` (verrou partagé) ne sert qu'à afficher ou non le formulaire
+- Essais de plus d'une heure ignorés à la lecture et retirés à l'écriture suivante, et nettoyage des compteurs périmés une fois sur 100 tentatives : pas d'IP hachées gardées indéfiniment. Jamais de suppression à la lecture : un fichier supprimé pendant qu'une autre requête l'a ouvert lui ferait perdre son essai
 - Compteur impossible à écrire : tout est bloqué avec un warning, jamais ouvert (la limitation tomberait en silence)
 
 ## Session

@@ -57,7 +57,9 @@ final class LoginController extends AbstractController
         ]);
 
         if ($this->posted()) {
-            $throttle->hit();
+            if (!$throttle->hit()) {
+                return $this->blocked('login');
+            }
 
             if ($form->validate(Request::getInstance()->post())) {
                 $start = microtime(true);
@@ -118,7 +120,9 @@ final class LoginController extends AbstractController
         $form = new Form(['email' => ['required' => true, 'max' => 255, 'type' => 'email']]);
 
         if ($this->posted()) {
-            $throttle->hit();
+            if (!$throttle->hit()) {
+                return $this->blocked('login_reset');
+            }
 
             if ($form->validate(Request::getInstance()->post())) {
                 $start = microtime(true);

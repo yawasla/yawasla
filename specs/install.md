@@ -37,7 +37,7 @@ Si la base nommée dans `.env` n'existe pas, l'étape 0 l'indique, donne l'encod
 0. **Vérifications**, étape cachée : PHP 8.1+, extensions (`pdo_sqlite` ou `pdo_mysql`, `mbstring`, `openssl`), SQLite 3.26+, `data/` accessible en écriture, HTTPS, connexion à la base. Une erreur par problème, et pas d'accès à l'étape 1 tant qu'il en reste. Les erreurs restent générales (« Connexion à la base impossible : vérifier `.env` ») : `/install` est ouvert à tous, le détail (hôte, utilisateur, message de PHP) va seulement dans `data/logs/php.log`
 1. **Site Internet** : domaine (liens des mails), nom et description du site (`<title>`, `<meta name="description">`). Étape qui guide le SEO : conseil sous chaque champ, compteur de caractères (nom ~60, description ~160), aperçu du résultat dans Google
 2. **Organisation** : nom, prérempli avec le nom du site tant qu'il est vide, et adresse facultative (adresse, code postal, ville, pays) ; le reste se complète dans l'admin
-3. **Administrateur** : email, prénom, nom, mot de passe saisi deux fois (7 caractères minimum, dont au moins un chiffre et un symbole)
+3. **Administrateur** : email, prénom, nom, mot de passe saisi deux fois (7 caractères minimum, dont au moins un chiffre, 0-9 ou chiffres arabes ٠-٩ (`\p{Nd}`), et un symbole)
 4. **Confirmation** : récapitulatif des saisies
 5. **Validation** : lien vers l'admin, dans la langue de l'install
 

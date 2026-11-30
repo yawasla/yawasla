@@ -69,7 +69,7 @@ Déroulé d'une migration en SQLite :
 
 ## Règles
 
-Avant d'appliquer les règles, les chaînes `'…'` et `"…"` sont mises de côté puis remises à la fin : une règle ne touche jamais l'intérieur d'une chaîne (`DEFAULT 'KEY'`…). En SQLite, elles sont remises au format SQLite : échappements MySQL décodés (`\'`, `\n`…), `'` doublé, `"…"` devient `'…'` (une chaîne en MySQL, un nom de colonne en SQLite).
+Avant d'appliquer les règles, les chaînes `'…'` et `"…"` sont mises de côté puis remises à la fin : une règle ne touche jamais l'intérieur d'une chaîne (`DEFAULT 'KEY'`…). `"…"` est toujours une chaîne et devient `'…'` sur les deux bases : `Connection` active `ANSI_QUOTES` en MySQL, où `"…"` serait sinon un nom de colonne, comme en SQLite. En MySQL, seul l'entourage change (`""` devient `"`, `'` est doublé, échappements gardés). En SQLite, les chaînes sont remises au format SQLite : échappements MySQL décodés (`\'`, `\n`…), `'` doublé. Un nom s'écrit entre accolades (`{table}`) ou entre backticks, jamais entre guillemets doubles.
 
 ### Traduction vers SQLite
 

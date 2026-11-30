@@ -19,7 +19,7 @@ final class Password
         return mb_strlen($password) >= self::MIN_LENGTH
             && strlen($password) <= self::MAX_BYTES
             && !str_contains($password, "\0")
-            && preg_match('/\d/', $password) === 1
+            && preg_match('/\p{Nd}/u', $password) === 1
             && preg_match('/[^\p{L}\p{N}\s]/u', $password) === 1;
     }
 

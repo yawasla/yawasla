@@ -8,22 +8,33 @@ final class MySQLAdapter extends AbstractAdapter
 {
     public function execute(string $sql): void
     {
-        $this->pdo->exec($this->charset($sql));
+        $this->strings = [];
+        $this->pdo->exec($this->unmask($this->charset($this->mask($sql, true))));
     }
 
-    private function charset(string $sql): string
+    protected function literal(string $quoted): string
     {
-        $this->strings = [];
-        $masked = $this->mask($sql, true);
+        if ($quoted[0] === "'") {
+            return $quoted;
+        }
 
+        return "'" . preg_replace_callback('/\\\\.|""|\'/s', fn (array $m): string => match ($m[0]) {
+            '""' => '"',
+            "'" => "''",
+            default => $m[0],
+        }, substr($quoted, 1, -1)) . "'";
+    }
+
+    private function charset(string $masked): string
+    {
         if (
             !preg_match('/^\s*CREATE\s+(?:TEMPORARY\s+)?TABLE\b/i', $masked)
             || preg_match('/\b(?:CHARSET|CHARACTER\s+SET|COLLATE|SELECT|LIKE)\b/i', $masked)
             || !preg_match('/\)[^()]*$/', $masked)
         ) {
-            return $sql;
+            return $masked;
         }
 
-        return rtrim($sql, "; \t\n\r") . ' DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        return rtrim($masked, "; \t\n\r") . ' DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
     }
 }

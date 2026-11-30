@@ -23,30 +23,45 @@ final class Throttle
 
     public function blocked(): bool
     {
-        clearstatcache(true, $this->file);
+        $handle = $this->open(LOCK_SH);
 
-        if (is_file($this->file) && filemtime($this->file) < time() - self::WINDOW) {
-            @unlink($this->file);
-        }
-
-        if (!$this->writable()) {
-            trigger_error('Throttle cannot write to data/cache/throttle: sign-in and reset are blocked until it is writable', E_USER_WARNING);
-
+        if ($handle === null) {
             return true;
         }
 
-        return count($this->attempts()) >= self::MAX;
+        $attempts = $this->attempts($handle);
+        $this->close($handle);
+
+        return count($attempts) >= self::MAX;
     }
 
-    public function hit(): void
+    public function hit(): bool
     {
-        if (file_put_contents($this->file, implode("\n", [...$this->attempts(), time()]), LOCK_EX) === false) {
-            trigger_error('Throttle cannot write to data/cache/throttle', E_USER_WARNING);
+        $handle = $this->open(LOCK_EX);
+
+        if ($handle === null) {
+            return false;
         }
+
+        $attempts = $this->attempts($handle);
+        $allowed = count($attempts) < self::MAX;
+
+        if ($allowed) {
+            $attempts[] = time();
+
+            if (!ftruncate($handle, 0) || !rewind($handle) || fwrite($handle, implode("\n", $attempts)) === false || !fflush($handle)) {
+                trigger_error('Throttle cannot write to data/cache/throttle', E_USER_WARNING);
+                $allowed = false;
+            }
+        }
+
+        $this->close($handle);
 
         if (random_int(1, self::GC_DIVISOR) === 1) {
             $this->collect();
         }
+
+        return $allowed;
     }
 
     public function clear(): void
@@ -62,18 +77,39 @@ final class Throttle
             return $ip;
         }
 
-        return bin2hex(substr((string) inet_pton($ip), 0, 8));
-    }
+        $binary = (string) inet_pton($ip);
 
-    private function writable(): bool
-    {
-        $dir = dirname($this->file);
-
-        if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
-            return false;
+        if (str_starts_with($binary, str_repeat("\0", 10) . "\xff\xff")) {
+            return (string) inet_ntop(substr($binary, 12));
         }
 
-        return is_file($this->file) ? is_writable($this->file) : is_writable($dir);
+        return bin2hex(substr($binary, 0, 8));
+    }
+
+    /** @return resource|null */
+    private function open(int $lock)
+    {
+        $dir = dirname($this->file);
+        $handle = (is_dir($dir) || @mkdir($dir, 0700, true) || is_dir($dir)) ? @fopen($this->file, 'c+') : false;
+
+        if ($handle === false || !flock($handle, $lock)) {
+            if ($handle !== false) {
+                fclose($handle);
+            }
+
+            trigger_error('Throttle cannot write to data/cache/throttle: sign-in and reset are blocked until it is writable', E_USER_WARNING);
+
+            return null;
+        }
+
+        return $handle;
+    }
+
+    /** @param resource $handle */
+    private function close($handle): void
+    {
+        flock($handle, LOCK_UN);
+        fclose($handle);
     }
 
     private function collect(): void
@@ -87,10 +123,13 @@ final class Throttle
         }
     }
 
-    /** @return list<int> */
-    private function attempts(): array
+    /**
+     * @param resource $handle
+     * @return list<int>
+     */
+    private function attempts($handle): array
     {
-        $content = is_file($this->file) ? (string) file_get_contents($this->file) : '';
+        $content = (string) stream_get_contents($handle, -1, 0);
         $since = time() - self::WINDOW;
 
         return array_values(array_filter(array_map('intval', explode("\n", $content)), fn (int $time): bool => $time > $since));
