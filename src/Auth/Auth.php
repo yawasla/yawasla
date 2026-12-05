@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Yawasla\Auth;
 
 use Yawasla\Http\Session;
+use Yawasla\Model\Organization;
 use Yawasla\Model\User;
 use Yawasla\Trait\Singleton;
 
@@ -31,6 +32,22 @@ final class Auth
         };
     }
 
+    /** @return list<int> */
+    public function organizationIds(): array
+    {
+        $user = $this->user();
+
+        if ($user === null) {
+            return [];
+        }
+
+        if ($this->allows('admin')) {
+            return (new Organization())->ids();
+        }
+
+        return [$user['organization_id']];
+    }
+
     public function login(int $userId): void
     {
         $session = Session::getInstance();
@@ -38,6 +55,20 @@ final class Auth
         $session->set(self::SESSION_KEY, $userId);
         $session->set(self::FINGERPRINT_KEY, (new User())->findActive($userId)['fingerprint'] ?? '');
         (new User())->connected($userId);
+        $this->user = null;
+    }
+
+    public function refresh(): void
+    {
+        $id = $this->user()['id'] ?? null;
+
+        if ($id === null) {
+            return;
+        }
+
+        $session = Session::getInstance();
+        $session->regenerate();
+        $session->set(self::FINGERPRINT_KEY, (new User())->findActive($id)['fingerprint'] ?? '');
         $this->user = null;
     }
 

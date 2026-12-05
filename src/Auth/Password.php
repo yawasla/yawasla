@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Yawasla\Auth;
 
+use Yawasla\Form\Form;
+use Yawasla\I18n\Translator;
+
 final class Password
 {
     public const MIN_LENGTH = 7;
@@ -21,6 +24,26 @@ final class Password
             && !str_contains($password, "\0")
             && preg_match('/\p{Nd}/u', $password) === 1
             && preg_match('/[^\p{L}\p{N}\s]/u', $password) === 1;
+    }
+
+    public static function checkForm(Form $form): bool
+    {
+        $password = $form->value('password');
+        $translator = Translator::getInstance();
+
+        if (!self::isValid($password)) {
+            $form->addError('password', $translator->trans('At least %min% characters, including a digit and a symbol.', ['%min%' => self::MIN_LENGTH]));
+
+            return false;
+        }
+
+        if ($password !== $form->value('password_confirm')) {
+            $form->addError('password_confirm', $translator->trans('The passwords do not match.'));
+
+            return false;
+        }
+
+        return true;
     }
 
     public static function hash(#[\SensitiveParameter] string $password): string

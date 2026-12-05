@@ -43,7 +43,7 @@ final class ModulesController extends AbstractAdminController
             }
         }
 
-        return $this->render('admin/modules.twig', [
+        return $this->render('admin/modules/index.twig', [
             'modules' => array_map(fn (array $module): array => ['message' => Modules::reason($module), 'title' => $titles[$module['id']], 'text' => $module['description'][$locale] ?? $module['description']['en'] ?? '', 'users' => $users[$module['id']] ?? [], 'needed' => array_filter($users[$module['id']] ?? [], fn (array $user): bool => $user['active']) !== []] + $module, $list),
             'update' => $modules->updatePending(),
             'trash' => count(Trash::list()),
@@ -53,7 +53,7 @@ final class ModulesController extends AbstractAdminController
     #[Route('/trash', name: 'admin_modules_trash')]
     public function trash(): string
     {
-        return $this->render('admin/trash.twig', [
+        return $this->render('admin/modules/trash.twig', [
             'entries' => array_map(fn (array $item): array => [
                 'entry' => $item['entry'],
                 'name' => $item['name'],
@@ -92,7 +92,7 @@ final class ModulesController extends AbstractAdminController
             return $this->redirect(Router::getInstance()->path('admin_modules'), 303);
         }
 
-        return $this->render('admin/uninstall.twig', ['module' => $found]);
+        return $this->render('admin/modules/uninstall.twig', ['module' => $found]);
     }
 
     #[Route('/{module}/uninstall', name: 'admin_modules_uninstall_confirm', methods: ['POST'])]

@@ -1,0 +1,13 @@
+{% extends 'auth/layout.twig' %}
+
+{% block title %}{{ 'Confirm your email address'|trans }}{% endblock %}
+
+{% block card %}
+    <p>{{ 'Enter your password to use this address for your account.'|trans }}</p>
+    <form method="post" data-shader-ui="form" data-sui-guide action="{{ path('login_email', {token: token}) }}">
+        {{ csrf() }}
+        {% include 'auth/global-error.twig' %}
+        {% include 'main/partials/field.twig' with {name: 'password', label: 'Password'|trans, type: 'password', required: true, autocomplete: 'current-password'} %}
+        <button type="submit" class="btn btn-primary w-100 mt-2">{{ 'Confirm'|trans }}</button>
+    </form>
+{% endblock %}

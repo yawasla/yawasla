@@ -1,0 +1,12 @@
+{% set fieldError = form.error(name) %}
+{% set fieldId = 'field-' ~ name %}
+<div class="mb-3">
+    <label class="form-label" for="{{ fieldId }}">{{ label }}</label>
+    <select class="form-select{{ fieldError ? ' is-invalid' : '' }}" id="{{ fieldId }}" name="{{ name }}" required{% for key, value in data|default({}) %} data-{{ key }}="{{ value }}"{% endfor %}{% if fieldError %} aria-invalid="true" aria-describedby="{{ fieldId }}-error"{% endif %}>
+        {% for option in options %}
+            <option value="{{ option.value }}"{% if form.value(name) == option.value ~ '' %} selected{% endif %}>{{ option.text }}</option>
+        {% endfor %}
+    </select>
+    {% if fieldError %}<div class="invalid-feedback" id="{{ fieldId }}-error">{{ fieldError }}</div>{% endif %}
+    {% if help|default('') %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>

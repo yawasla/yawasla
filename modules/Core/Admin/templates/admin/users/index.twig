@@ -1,0 +1,54 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ 'Users'|trans }}{% endblock %}
+
+{% block actions %}
+    <a class="btn btn-sm btn-primary" href="{{ path('admin_users_new') }}">{{ icon('plus') }} {{ 'Add a user'|trans }}</a>
+{% endblock %}
+
+{% block main %}
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'Name'|trans }}</th>
+                        <th scope="col">{{ 'Email'|trans }}</th>
+                        <th scope="col">{{ 'Organization'|trans }}</th>
+                        <th scope="col">{{ 'Role'|trans }}</th>
+                        <th scope="col">{{ 'Status'|trans }}</th>
+                        <th scope="col">{{ 'Last sign-in'|trans }}</th>
+                        <th scope="col"><span class="visually-hidden">{{ 'Actions'|trans }}</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                        <tr>
+                            <td class="fw-semibold">{{ user.first_name }} {{ user.last_name }}</td>
+                            <td data-label="{{ 'Email'|trans }}">{{ user.email }}</td>
+                            <td data-label="{{ 'Organization'|trans }}">{{ organizations[user.organization_id]|default('') }}</td>
+                            <td data-label="{{ 'Role'|trans }}">{{ 'admin' in user.roles ? 'Admin'|trans : 'User'|trans }}</td>
+                            <td data-label="{{ 'Status'|trans }}">{% include 'admin/users/status.twig' %}</td>
+                            <td class="text-nowrap" data-label="{{ 'Last sign-in'|trans }}">{{ user.connected_at ? user.connected_at|date('d/m/Y H:i') : '—' }}</td>
+                            <td class="text-md-end">
+                                <div class="d-inline-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-secondary text-nowrap" href="{{ path('admin_users_edit', {id: user.id}) }}">{{ icon('pencil-simple') }} {{ 'Edit'|trans }}</a>
+                                    {% if user.id != admin.user.id %}
+                                        <form method="post" data-shader-ui="form" action="{{ path('admin_users_status', {id: user.id}) }}">
+                                            {{ csrf() }}
+                                            {% if user.is_activated %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">{{ icon('prohibit') }} {{ 'Deactivate'|trans }}</button>
+                                            {% else %}
+                                                <button type="submit" class="btn btn-sm btn-outline-success text-nowrap">{{ icon('check') }} {{ 'Reactivate'|trans }}</button>
+                                            {% endif %}
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

@@ -42,6 +42,12 @@ final class Organization
         return array_values(array_filter(array_map($this->normalize(...), $rows)));
     }
 
+    /** @return list<int> */
+    public function ids(): array
+    {
+        return array_map('intval', $this->db()->select('organization', 'id', ['ORDER' => ['id' => 'ASC']]));
+    }
+
     /** @param array<string, mixed> $organization */
     public function incomplete(array $organization): bool
     {

@@ -1,0 +1,63 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ user ? user.first_name ~ ' ' ~ user.last_name : 'New user'|trans }}{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-12 col-lg-9 col-xl-7">
+            {% if user %}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    {% include 'admin/users/status.twig' %}
+                    {% if user.is_activated and not user.connected_at %}
+                        <button type="submit" form="user-invite" class="btn btn-sm btn-outline-secondary">{{ icon('envelope-simple') }} {{ 'Send the invitation again'|trans }}</button>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" data-shader-ui="form" data-sui-guide action="{{ user ? path('admin_users_edit', {id: user.id}) : path('admin_users_new') }}">
+                        {{ csrf() }}
+                        {% include 'main/partials/form-error.twig' %}
+                        <div class="row">
+                            <div class="col-12 col-md-6">
+                                {% include 'main/partials/field.twig' with {name: 'first_name', label: 'First name'|trans, required: true, maxlength: 100} %}
+                            </div>
+                            <div class="col-12 col-md-6">
+                                {% include 'main/partials/field.twig' with {name: 'last_name', label: 'Last name'|trans, required: true, maxlength: 100} %}
+                            </div>
+                        </div>
+                        {% include 'main/partials/field.twig' with {name: 'email', label: 'Email'|trans, type: 'email', required: true, maxlength: 255, help: user ? 'The previous address is notified of the change.'|trans : 'An invitation will be sent to this address.'|trans} %}
+                        {% include 'main/partials/field.twig' with {name: 'phone', label: 'Phone'|trans, type: 'tel', maxlength: 30} %}
+                        {% include 'admin/users/select.twig' with {name: 'role', label: 'Role'|trans, options: [{value: 'user', text: 'User'|trans}, {value: 'admin', text: 'Admin'|trans}], data: {'user-role': ''}, help: 'An admin manages the whole site and always belongs to the main organization.'|trans} %}
+                        {% if user %}
+                            {% set organization = organizations|filter(o => o.id == user.organization_id)|first %}
+                            <div class="mb-3">
+                                <label class="form-label" for="field-organization">{{ 'Organization'|trans }}</label>
+                                <input class="form-control" id="field-organization" type="text" value="{{ organization ? (organization.parent_id ? organization.name : '%name% (main)'|trans({'%name%': organization.name})) : '' }}" readonly>
+                            </div>
+                        {% else %}
+                            {% include 'admin/users/select.twig' with {name: 'organization_id', label: 'Organization'|trans, options: organizations|map(o => {value: o.id, text: o.parent_id ? o.name : '%name% (main)'|trans({'%name%': o.name})}), data: {'user-organization': '', main: (organizations|first).id}, help: 'A user belongs to a single organization, which cannot be changed.'|trans} %}
+                        {% endif %}
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                            <a class="btn btn-outline-secondary" href="{{ path('admin_users') }}">{{ 'Cancel'|trans }}</a>
+                            {% if user and user.id != admin.user.id %}
+                                {% if user.is_activated %}
+                                    <button type="submit" form="user-status" class="btn btn-outline-danger ms-auto">{{ icon('prohibit') }} {{ 'Deactivate'|trans }}</button>
+                                {% else %}
+                                    <button type="submit" form="user-status" class="btn btn-outline-success ms-auto">{{ icon('check') }} {{ 'Reactivate'|trans }}</button>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% if user %}
+                <form method="post" id="user-status" action="{{ path('admin_users_status', {id: user.id}) }}">{{ csrf() }}</form>
+                {% if user.is_activated and not user.connected_at %}
+                    <form method="post" id="user-invite" action="{{ path('admin_users_invite', {id: user.id}) }}">{{ csrf() }}</form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

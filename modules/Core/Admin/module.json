@@ -5,6 +5,7 @@
         {"route": "admin", "label": "Dashboard", "icon": "house"},
         {"route": "admin_site", "label": "Site", "icon": "globe"},
         {"route": "admin_organizations", "label": "Organizations", "icon": "buildings"},
+        {"route": "admin_users", "label": "Users", "icon": "users"},
         {"route": "admin_modules", "label": "Modules", "icon": "puzzle-piece"}
     ],
     "title": {

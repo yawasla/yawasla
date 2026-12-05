@@ -62,13 +62,19 @@ final class Token
         return $statement !== null && $statement->rowCount() === 1 ? $userId : null;
     }
 
-    public function cancel(int $userId): void
+    public function cancel(int $userId, ?string $type = null): void
     {
-        $this->db()->update('token', ['used_at' => date('Y-m-d H:i:s')], [
+        $where = [
             'user_id' => $userId,
             'used_at' => null,
             'expired_at[>]' => date('Y-m-d H:i:s'),
-        ]);
+        ];
+
+        if ($type !== null) {
+            $where['type'] = $type;
+        }
+
+        $this->db()->update('token', ['used_at' => date('Y-m-d H:i:s')], $where);
     }
 
     /** @return array<string, mixed> */

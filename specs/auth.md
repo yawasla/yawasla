@@ -27,7 +27,7 @@ En deux temps, sous `/login` :
 
 ## Jetons
 
-Table `token` (`specs/database.md`), `type` = `login` ou `reset`.
+Table `token` (`specs/database.md`), `type` = `login`, `reset`, `invite` ou `email` (ces deux derniers : `specs/admin.md`, partie Utilisateurs).
 
 - Jeton aléatoire envoyé dans le lien, seul son hash est stocké (`token_hash`)
 - Valable s'il n'a pas expiré (`expired_at`) et n'a pas servi (`used_at` NULL)

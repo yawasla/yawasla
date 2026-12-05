@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Yawasla\Module\Core\Admin\Dashboard;
 
+use Yawasla\Auth\Auth;
 use Yawasla\Model\Organization;
 
 final class Organizations
@@ -17,9 +18,9 @@ final class Organizations
 
         return [
             'main' => $main,
-            'incomplete' => $main !== null && $model->incomplete($main),
             'secondaries' => array_slice($secondaries, 0, 5),
             'count' => count($secondaries),
+            'manage' => Auth::getInstance()->allows('admin'),
         ];
     }
 }

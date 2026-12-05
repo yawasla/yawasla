@@ -75,3 +75,21 @@ const watchCheck = (field: HTMLInputElement) => {
 };
 
 document.querySelectorAll<HTMLInputElement>('input[data-check]').forEach(watchCheck);
+
+const role = document.querySelector<HTMLSelectElement>('select[data-user-role]');
+const organization = document.querySelector<HTMLSelectElement>('select[data-user-organization]');
+
+if (role && organization) {
+    const sync = () => {
+        const admin = role.value === 'admin';
+
+        if (admin) {
+            organization.value = organization.dataset.main ?? organization.value;
+        }
+
+        organization.disabled = admin;
+    };
+
+    role.addEventListener('change', sync);
+    sync();
+}

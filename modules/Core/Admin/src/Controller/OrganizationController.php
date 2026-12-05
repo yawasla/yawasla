@@ -23,7 +23,7 @@ final class OrganizationController extends AbstractAdminController
         $model = new Organization();
         $main = $model->main();
 
-        return $this->render('admin/organizations.twig', [
+        return $this->render('admin/organizations/index.twig', [
             'main' => $main,
             'incomplete' => $main !== null && $model->incomplete($main),
             'secondaries' => $main === null ? [] : $model->secondaries($main['id']),
@@ -43,7 +43,7 @@ final class OrganizationController extends AbstractAdminController
             return $this->done('Organization added.');
         }
 
-        return $this->render('admin/organization.twig', ['form' => $form, 'organization' => null]);
+        return $this->render('admin/organizations/edit.twig', ['form' => $form, 'organization' => null]);
     }
 
     #[Route('/check', name: 'admin_organizations_check')]
@@ -73,7 +73,7 @@ final class OrganizationController extends AbstractAdminController
             return $this->done('Organization saved.');
         }
 
-        return $this->render('admin/organization.twig', ['form' => $form, 'organization' => $organization]);
+        return $this->render('admin/organizations/edit.twig', ['form' => $form, 'organization' => $organization]);
     }
 
     #[Route('/{id}/delete', name: 'admin_organizations_delete', methods: ['POST'])]

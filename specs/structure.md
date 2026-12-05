@@ -19,7 +19,7 @@
 │   ├── Form/         Form (CSRF, validation)
 │   ├── Http/         Request (lecture de la requête), Router, Route (attribut), Vite (balises des assets)
 │   ├── I18n/         Translator, filtre Twig |trans
-│   ├── Mail/         Mailer (PHPMailer, mails de sécurité)
+│   ├── Mail/         Mailer (PHPMailer, mails de sécurité), AccountMail (mails des comptes : lien à usage unique, email changé)
 │   ├── Model/        User, Token, Setting (table config), Organization, Publication : tables partagées ; celles d'un seul module dans son `src/Model/` (`Janaza`, `Subscription`…)
 │   ├── Trait/        Singleton
 │   ├── functions.php fonctions globales (dump()), chargées par autoload.files de Composer

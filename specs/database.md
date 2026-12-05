@@ -27,9 +27,11 @@ Schéma créé par `modules/Core/Main/migrations/20261231-01.php`, pour SQLite e
 **Organisations** : une installation = un site, celui de la mosquée principale (créée à l'install, `parent_id` NULL). Les mosquées secondaires (`parent_id` = la principale) n'ont pas leur propre site : la principale publie leurs news et janaza.
 - `news.organization_id` et `janaza.organization_id` : la mosquée concernée, choisie à la saisie (seuls contenus envoyés aux abonnés). Articles et médias sont toujours ceux de la principale
 - `janaza.location` : adresse de la prière copiée à la saisie (préremplie avec celle de la mosquée, modifiable : cimetière, salle…). Une mosquée qui déménage ne change pas l'adresse des janaza passées
-- `user.organization_id` : un utilisateur d'une secondaire ne publie que pour elle ; un admin de la principale gère tout. Un utilisateur ne change jamais d'organisation, on ne peut que le désactiver
+- `user.organization_id` : un user ne publie que pour son organisation ; un admin est toujours rattaché à la principale et gère tout (`specs/admin.md`, partie Utilisateurs). Un utilisateur ne change jamais d'organisation, on ne peut que le désactiver
 
-**Emails uniques sur toute l'installation** : une même adresse ne peut pas exister dans deux organisations (`user.email` et `email_subscription.email` uniques). L'email est normalisé en minuscules avant écriture : `UNIQUE` est insensible à la casse en MySQL, sensible en SQLite.
+**Emails uniques sur toute l'installation** : `email_subscription.email` est `UNIQUE`. `user.email` est unique **parmi les comptes actifs** seulement, garanti par la base : `UNIQUE (email, is_activated)` avec `user.is_activated` à `1` (actif) ou `NULL` (désactivé), jamais `0`. Un `UNIQUE` ignore les lignes qui contiennent un `NULL` (MariaDB, MySQL, SQLite) : un seul compte actif par adresse, autant de comptes désactivés qu'on veut. Le code vérifie aussi avant d'écrire, pour une erreur lisible (`User::emailTaken()`, comptes actifs seulement). Un utilisateur ne change jamais d'organisation : pour le passer dans une autre, on désactive son compte et on en crée un nouveau avec la même adresse ; l'ancien garde ses publications (`specs/admin.md`, partie Utilisateurs). Pas d'index unique partiel (`WHERE is_activated = 1`) : MySQL ne le supporte pas. L'email est normalisé en minuscules avant écriture : `UNIQUE` est insensible à la casse en MySQL, sensible en SQLite.
+
+**Changement d'email** : `user.email_verification` (`VARCHAR(255) NULL`, sans `UNIQUE`) garde la nouvelle adresse en attente de confirmation, `NULL` sinon. `user.email` n'est remplacé qu'à la confirmation, où l'unicité parmi les comptes actifs est revérifiée (`specs/admin.md`, partie Utilisateurs).
 
 **Abonnements** : janaza et news partent en push et par mail (les news sont courtes : horaires de la prière de l'Aïd, début du Ramadan…) ; le digest, par mail uniquement. `news.content` et `janaza.content` en `VARCHAR(255)` : texte court, envoyé tel quel en notification. Les abonnements ne sont pas rattachés à une organisation.
 
@@ -38,6 +40,8 @@ Schéma créé par `modules/Core/Main/migrations/20261231-01.php`, pour SQLite e
 **Jetons** : seul le hash est stocké (`token_hash`), jamais le jeton. Un jeton est valable s'il n'a pas expiré (`expired_at`) et n'a pas servi (`used_at` NULL). Il appartient soit à un utilisateur, soit à un abonné, selon `type`. Expirés ou utilisés : supprimés à la création d'un jeton.
 
 **Booléens et dates** : `is_published` / `published_at` et `is_activated` / `deactivated_at` coexistent volontairement ; le code met toujours les deux à jour ensemble.
+
+**Exception** : `user.is_activated` vaut `1` ou `NULL`, jamais `0` (voir Emails uniques). Un compte désactivé se cherche par `is_activated IS NULL`, pas `= 0`.
 
 **Préférences** : `user.preferences`, objet JSON par nom de préférence (`{"dashboard": ["News", "Asma"]}`), `NULL` sans préférence. Lu avec l'utilisateur à chaque requête (`Auth::user()['preferences']`, même ligne que l'accès, rien en session) ; écrit par `User::savePreference()`. Petits réglages seulement : un gros texte serait stocké hors de la ligne par InnoDB et ralentirait chaque requête.
 

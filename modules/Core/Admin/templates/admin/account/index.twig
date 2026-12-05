@@ -1,0 +1,84 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ 'My account'|trans }}{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-12 col-lg-9 col-xl-7">
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 mb-3">{{ 'Profile'|trans }}</h2>
+                    <form method="post" data-shader-ui="form" data-sui-guide action="{{ path('admin_account') }}">
+                        {{ csrf() }}
+                        <input type="hidden" name="section" value="profile">
+                        {% with {form: profile} %}
+                            {% include 'main/partials/form-error.twig' %}
+                            <div class="row">
+                                <div class="col-12 col-md-6">
+                                    {% include 'main/partials/field.twig' with {name: 'first_name', label: 'First name'|trans, required: true, maxlength: 100, autocomplete: 'given-name'} %}
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    {% include 'main/partials/field.twig' with {name: 'last_name', label: 'Last name'|trans, required: true, maxlength: 100, autocomplete: 'family-name'} %}
+                                </div>
+                            </div>
+                            {% include 'main/partials/field.twig' with {name: 'phone', label: 'Phone'|trans, type: 'tel', maxlength: 30, autocomplete: 'tel'} %}
+                        {% endwith %}
+                        <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h6 mb-3">{{ 'Email'|trans }}</h2>
+                    <form method="post" data-shader-ui="form" data-sui-guide action="{{ path('admin_account') }}">
+                        {{ csrf() }}
+                        <input type="hidden" name="section" value="email">
+                        {% with {form: email} %}
+                            {% include 'main/partials/form-error.twig' %}
+                            <div class="mb-3">
+                                <label class="form-label" for="field-current-email">{{ 'Current email address'|trans }}</label>
+                                <input class="form-control" id="field-current-email" type="email" value="{{ user.email }}" readonly>
+                            </div>
+                            {% include 'main/partials/field.twig' with {name: 'email', label: 'New email address'|trans, type: 'email', required: true, maxlength: 255, autocomplete: 'email', help: 'A confirmation link will be sent to the new address. Any sign-in with the old address will cancel this request.'|trans} %}
+                        {% endwith %}
+                        <button type="submit" class="btn btn-outline-secondary">{{ 'Change my email'|trans }}</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h2 class="h6 mb-3">{{ 'Password'|trans }}</h2>
+                    <form method="post" data-shader-ui="form" data-sui-guide action="{{ path('admin_account') }}">
+                        {{ csrf() }}
+                        <input type="hidden" name="section" value="password">
+                        {% with {form: password} %}
+                            {% include 'main/partials/form-error.twig' %}
+                            {% include 'main/partials/field.twig' with {name: 'current_password', label: 'Current password'|trans, type: 'password', required: true, autocomplete: 'current-password'} %}
+                            {% include 'main/partials/field.twig' with {name: 'password', label: 'New password'|trans, type: 'password', required: true, autocomplete: 'new-password', help: 'At least %min% characters, including a digit and a symbol.'|trans({'%min%': constant('Yawasla\\Auth\\Password::MIN_LENGTH')})} %}
+                            {% include 'main/partials/field.twig' with {name: 'password_confirm', label: 'Confirm password'|trans, type: 'password', required: true, autocomplete: 'new-password'} %}
+                        {% endwith %}
+                        <button type="submit" class="btn btn-outline-secondary">{{ 'Change my password'|trans }}</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-3 col-xl-3 mt-4 mt-lg-0">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <dl class="mb-0">
+                        <dt class="form-label">{{ 'Role'|trans }}</dt>
+                        <dd class="mb-3">{{ 'admin' in user.roles ? 'Admin'|trans : 'User'|trans }}</dd>
+                        <dt class="form-label">{{ 'Organization'|trans }}</dt>
+                        <dd class="mb-3">{{ organization.name|default('') }}</dd>
+                        <dt class="form-label">{{ 'Created on'|trans }}</dt>
+                        <dd class="mb-3">{{ user.created_at|date('d/m/Y H:i') }}</dd>
+                        <dt class="form-label">{{ 'Last sign-in'|trans }}</dt>
+                        <dd class="mb-0">{{ user.connected_at ? user.connected_at|date('d/m/Y H:i') : '—' }}</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

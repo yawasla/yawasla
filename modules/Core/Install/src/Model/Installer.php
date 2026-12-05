@@ -62,6 +62,7 @@ final class Installer
                 'roles' => json_encode(['admin'], JSON_THROW_ON_ERROR),
                 'password' => $admin['password_hash'],
                 'created_at' => $now,
+                'is_activated' => 1,
             ]);
         });
     }

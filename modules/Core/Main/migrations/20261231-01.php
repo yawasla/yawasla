@@ -40,7 +40,8 @@ return new class extends AbstractMigration {
         $this->sql('CREATE TABLE {user} (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
             organization_id INT UNSIGNED NOT NULL,
-            email VARCHAR(255) NOT NULL UNIQUE,
+            email VARCHAR(255) NOT NULL,
+            email_verification VARCHAR(255) NULL,
             first_name VARCHAR(100) NOT NULL,
             last_name VARCHAR(100) NOT NULL,
             roles LONGTEXT NOT NULL,
@@ -50,7 +51,8 @@ return new class extends AbstractMigration {
             created_at DATETIME NOT NULL,
             connected_at DATETIME NULL,
             deactivated_at DATETIME NULL,
-            is_activated BOOLEAN NOT NULL DEFAULT 1,
+            is_activated BOOLEAN NULL DEFAULT 1,
+            UNIQUE (email, is_activated),
             CONSTRAINT {user_organization_id_fk} FOREIGN KEY (organization_id) REFERENCES {organization} (id)
         )');
         $this->sql('CREATE TABLE {email_subscription} (

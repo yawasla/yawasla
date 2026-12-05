@@ -86,3 +86,48 @@ html {
 .dashboard-ghost {
     opacity: 0.4;
 }
+
+@media (max-width: 767.98px) {
+    .admin-table thead {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .admin-table,
+    .admin-table tbody,
+    .admin-table tr {
+        display: block;
+    }
+
+    .admin-table tr {
+        padding-block: 0.75rem;
+        border-block-end: 1px solid var(--bs-border-color);
+    }
+
+    .admin-table tr:last-child {
+        border-block-end: 0;
+    }
+
+    .admin-table td {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.25rem 1rem;
+        border: 0;
+    }
+
+    .admin-table td:empty {
+        display: none;
+    }
+
+    .admin-table td[data-label]::before {
+        content: attr(data-label);
+        flex: 0 0 8rem;
+        color: var(--bs-secondary-color);
+        font-size: 0.875em;
+    }
+}

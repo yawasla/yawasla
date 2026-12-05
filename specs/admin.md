@@ -25,7 +25,7 @@ Déclaré par les modules dans `module.json` (`specs/modules.md`, partie Format)
 - Assemblé depuis les modules actifs : une extension ajoute sa page sans toucher au cœur, un module désactivé disparaît du menu
 - Une entrée n'apparaît que si l'utilisateur peut ouvrir sa route (`auth`) : jamais de lien vers une 403
 - Entrée active : la route en cours ou ses sous-routes (`admin_news_edit` active `admin_news`), la plus précise l'emporte ; libellé traduit par `|trans`
-- Pour l'instant : Tableau de bord, Site, Organisation, Modules (`specs/modules.md`). Les autres entrées arrivent avec leurs modules
+- Pour l'instant : Tableau de bord, Site, Organisation, Utilisateurs, Modules (`specs/modules.md`). Les autres entrées arrivent avec leurs modules
 - Version de Yawasla en bas du menu
 
 ## Barre du haut
@@ -34,7 +34,7 @@ Déclaré par les modules dans `module.json` (`specs/modules.md`, partie Format)
 
 - Nom du site, lien « Ouvrir le site » vers `/`
 - Langue (même page dans l'autre langue, via `locale_urls()`)
-- Menu utilisateur : prénom, déconnexion (`POST /logout` avec CSRF)
+- Menu utilisateur : prénom, « Mon compte », déconnexion (`POST /logout` avec CSRF)
 
 ## Maintenance
 
@@ -72,14 +72,73 @@ Deux pages de `Core/Admin`, `auth: 'admin'`, au menu (`globe`, `buildings`) :
 **Organisations** : la principale et ses secondaires (`specs/database.md`).
 - Liste : la principale, puis les secondaires par nom. Ajouter, modifier une secondaire ; la principale se modifie mais ne se supprime pas
 - Supprimer une secondaire : bouton sur sa page, refusé (flash) si des news, janaza ou utilisateurs y sont rattachés ; la principale n'a pas le bouton et la suppression est aussi refusée côté serveur
+- Désactiver une secondaire (`deactivated_at`, `is_activated`), jamais la principale : ses publications et sa fiche sont retirées du site (détail avec le front). Ses utilisateurs ne sont pas désactivés mais ne peuvent plus se connecter ; ceux dont l'invitation est en attente sont désactivés
 - Champs : nom (requis, unique sans tenir compte de la casse : erreur sur le champ), identifiant libre « (SIREN, RNA, etc.) », email, téléphone, fax, adresse, code postal, ville, pays, site web. Champ vidé : `NULL`
 - Pas d'affichage public pour l'instant
-- Coordonnées incomplètes (`Organization::incomplete()` : adresse, ville, email ou téléphone vide) : avertissement sous la principale dans la liste, et sur sa carte du tableau de bord
+- Coordonnées incomplètes (`Organization::incomplete()` : adresse, ville, email ou téléphone vide) : avertissement sous la principale dans la liste seulement, pas sur la carte du tableau de bord
 - Nom vérifié en temps réel dans l'admin (`admin_organizations_check`, Shader UI) ; l'enregistrement reste la protection
+
+## Utilisateurs
+
+Deux rôles, dans `user.roles` (JSON) : `["admin"]` ou `[]` (user).
+
+| Rôle | Organisation | Droits |
+|---|---|---|
+| admin | toujours la principale | tout : site, organisations, modules, utilisateurs, contenus de toutes les mosquées |
+| user | la principale ou une secondaire | publie seulement pour son organisation ; dashboard, contenus et « Mon compte » |
+
+- Un user de la principale ne publie que pour la principale : la règle est la même pour toutes les organisations, seul l'admin publie pour toutes
+- Point d'entrée unique, `Auth::organizationIds()` : toutes les organisations pour un admin, la sienne seulement pour un user. News et Janaza filtrent leurs listes par là ; à l'enregistrement, le serveur revérifie l'organisation (un user ne la choisit pas : le champ n'est affiché qu'à l'admin, et celle du user est imposée)
+- Rôle admin refusé côté serveur pour un compte d'une secondaire. Comme un utilisateur ne change jamais d'organisation (`specs/database.md`), un user de secondaire ne devient jamais admin
+- Premier compte : admin de la principale, créé par l'install
+
+Pages de `Core/Admin`, `auth: 'admin'` sauf « Mon compte », au menu (`users`) :
+
+| Méthode | Chemin | Nom |
+|---|---|---|
+| GET | `/admin/users` | `admin_users` |
+| GET, POST | `/admin/users/new` | `admin_users_new` |
+| GET, POST | `/admin/users/{id}` | `admin_users_edit` |
+| POST | `/admin/users/{id}/status` | `admin_users_status` |
+| POST | `/admin/users/{id}/invite` | `admin_users_invite` |
+| GET, POST | `/admin/account` | `admin_account` (`auth: 'user'`) |
+
+Même fonctionnement que les organisations : `Form::validate()`, flash et 303 vers la liste, erreurs réaffichées sur place, CSRF sur chaque POST.
+
+**Liste** : actifs par nom, puis désactivés. Colonnes : nom, email, organisation, rôle, statut (actif, invitation en attente, désactivé), dernière connexion (`connected_at`).
+
+**Champs** : prénom, nom, email (requis, unique parmi les comptes actifs, normalisé en minuscules : erreur sur le champ), téléphone, rôle, organisation. Champ vidé : `NULL`.
+
+**Email parmi les comptes actifs** : une adresse n'appartient qu'à un seul compte actif ; des comptes désactivés peuvent la garder. Garanti par `UNIQUE (email, is_activated)`, `is_activated` à `1` ou `NULL` (`specs/database.md`).
+- Création, modification par l'admin, demande et confirmation du changement par l'utilisateur : refusées si un **autre compte actif** a l'adresse
+- Réactivation refusée (flash « %email% est déjà utilisée par un autre compte actif. ») si un autre compte actif a l'adresse du compte : changer d'abord son email sur la fiche
+- Changer un utilisateur d'organisation : désactiver son compte, en créer un nouveau avec la même adresse dans l'autre organisation
+- Connexion, reset, invitation : par l'adresse parmi les comptes actifs, donc un seul compte possible
+- Organisation choisie à la création, puis affichée en lecture seule
+- Rôle admin choisi : organisation forcée à la principale (champ désactivé dans le formulaire, imposé côté serveur)
+- Jamais de suppression : `publication.user_id` garde l'auteur. On désactive
+
+**Invitation** : l'admin ne connaît jamais le mot de passe.
+- À la création, le compte reçoit comme mot de passe le hash d'une valeur aléatoire jamais montrée (`password` est `NOT NULL`), puis un mail avec un lien à usage unique (`token.type = invite`, valable 48 h)
+- Le lien ouvre le formulaire du mot de passe (`/login/invite/{token}`, module `Core/Auth`) ; rien ne change à l'ouverture. Validation comme le reset : `Password::isValid()`, jeton marqué utilisé, retour à `/login` sans connexion automatique. POST compté dans la limitation
+- Statut « invitation en attente » tant que `connected_at` est `NULL`. Bouton « Renvoyer l'invitation » (`admin_users_invite`) dans ce cas seulement : annule les invitations précédentes du compte et en envoie une nouvelle
+- Invitation expirée : l'admin la renvoie ; le reset du mot de passe marche aussi
+
+**Désactivation** : bouton sur la fiche (`admin_users_status`, désactiver ou réactiver).
+- `is_activated` et `deactivated_at` mis à jour ensemble, jetons valables du compte annulés ; l'accès tombe à la requête suivante (`specs/auth.md`)
+- Refus (flash), aussi côté serveur : se désactiver soi-même, retirer son propre rôle admin, désactiver ou rétrograder le dernier admin actif
+
+**Email** : modifiable par l'admin (fiche) et par l'utilisateur (« Mon compte »).
+- Par l'admin : changé directement, mail à l'ancienne adresse pour la prévenir
+- Par l'utilisateur : nouvelle adresse enregistrée dans `user.email_verification` (écrase une demande précédente), lien de confirmation envoyé à cette adresse (`token.type = email`, valable 30 min), confirmé sur la page du lien (`/login/email/{token}`) en saisissant le mot de passe actuel, jamais à l'ouverture. À la confirmation : jeton valable, `email_verification` non vide et adresse toujours libre (sinon lien invalide) ; `email` remplacé par `email_verification`, qui est vidé, mail à l'ancienne adresse
+- `email_verification` vidé à chaque connexion réussie : une demande non confirmée avant de se reconnecter est abandonnée, son lien devient invalide
+- Mot de passe demandé à la confirmation, pas à la demande : une session laissée ouverte permet d'envoyer le lien vers sa propre adresse, mais pas de le valider. Mot de passe faux : erreur sur le champ, jeton non consommé ; POST de la demande et de la confirmation comptés dans la limitation
+
+**Mon compte** (`admin_account`, lien dans le menu utilisateur de la barre du haut) : prénom, nom, téléphone, email (voir ci-dessus). Rôle et organisation en lecture seule, dans la colonne de droite. Mot de passe : section sous l'email, mot de passe actuel, nouveau et confirmation (`Password::checkForm()`, mêmes règles que le reset), POST compté dans la limitation. Après le changement : jetons valables du compte annulés, session régénérée avec la nouvelle empreinte (`Auth::refresh()`) : l'utilisateur reste connecté, ses autres sessions tombent.
 
 ## Tableau de bord
 
-`/admin` (`admin`, `DashboardController`) : une carte par fichier `templates/<module>/dashboard/<carte>.twig` d'un module actif ; un module peut en avoir plusieurs. Identifiant `Module/carte` (`Communication/subscribers`), nom de carte en `[a-z0-9-]`. Rien à déclarer pour avoir une carte : `admin/index.twig` ne nomme aucun module, il boucle sur la liste donnée par le contrôleur ; une extension ajoute sa carte sans toucher au cœur, comme pour le menu.
+`/admin` (`admin`, `DashboardController`, `auth: 'user'`) : une carte par fichier `templates/<module>/dashboard/<carte>.twig` d'un module actif ; un module peut en avoir plusieurs. Identifiant `Module/carte` (`Communication/subscribers`), nom de carte en `[a-z0-9-]`. Rien à déclarer pour avoir une carte : `admin/index.twig` ne nomme aucun module, il boucle sur la liste donnée par le contrôleur ; une extension ajoute sa carte sans toucher au cœur, comme pour le menu.
 
 **Cartes**
 - Le cœur crée la colonne, le module ne fournit que la carte (`card shadow-sm h-100`) : un module ne peut pas casser la grille
@@ -91,12 +150,12 @@ Deux pages de `Core/Admin`, `auth: 'admin'`, au menu (`globe`, `buildings`) :
 | Normale | toute la largeur | 1/2 | 1/3 (`col-12 col-md-6 col-xl-4`) |
 | Large (`wide`) | toute la largeur | toute la largeur | 2/3 (`col-12 col-xl-8`) |
 
-**Ordre** (par utilisateur, `user.preferences.dashboard`) : les cartes de la liste enregistrée, puis les autres (cœur, puis extensions, par nom de module puis de carte) ; un nom sans carte est ignoré.
+**Ordre** (par utilisateur, `user.preferences.dashboard`) : les cartes de la liste enregistrée, puis les autres. Ordre par défaut (rien d'enregistré, ou cartes absentes de la liste) : celui de `DashboardController::DEFAULT_ORDER` pour les cartes du cœur (Janaza, Abonnés, Articles, Organisations), puis les autres (cœur, puis extensions, par nom de module puis de carte) ; un nom sans carte est ignoré.
 
 **Déplacement** : glisser-déposer par la poignée (SortableJS, `@admin/ts/dashboard.ts`, cachée sans JS). Au lâcher, `POST /admin/dashboard` (CSRF) ; le serveur ne garde que les noms qui ont une carte, sans doublon. Échec : la carte revient, notification d'erreur.
 
 **Cartes du cœur** (5 dernières, état vide sinon, pas encore de lien vers les listes) :
-- `Admin/organizations` : la principale (nom, ville, avertissement si adresse, ville, email ou téléphone manque), une ligne par secondaire (5 premières par nom, lien vers sa fiche, ville ; « +N autres » au-delà), lien « Gérer »
+- `Admin/organizations` : la principale (nom, ville ; l'avertissement des coordonnées incomplètes reste sur la page Organisations seulement), une ligne par secondaire (5 premières par nom, lien vers sa fiche, ville ; « +N autres » au-delà), lien « Gérer ». Visible par tous ; liens vers les fiches et « Gérer » affichés à l'admin seulement (pages `auth: 'admin'` : jamais de lien vers une 403)
 - `Article/latest` : derniers articles (`Publication::latest('article')`), brouillon signalé
 - `Janaza/latest` : dernières janaza par date de prière, mosquée, annulée ou brouillon signalés (`Janaza\Model\Janaza`)
 - `Communication/subscribers` (large) : abonnés actifs, push, mail, et mail par choix news / janaza / digest (`Communication\Model\Subscription`). Pas encore de colonne de confirmation du mail : compte `is_activated`

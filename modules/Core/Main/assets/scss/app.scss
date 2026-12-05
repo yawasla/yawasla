@@ -1,7 +1,7 @@
-@use "bootstrap/scss/bootstrap";
+@use "variables" as *;
+@use "bootstrap/scss/bootstrap" with ($primary: $green);
 @use "fonts";
 @use "sass:color";
-@use "variables" as *;
 
 @function rgb-list($color) {
     @return color.channel($color, "red", $space: rgb), color.channel($color, "green", $space: rgb), color.channel($color, "blue", $space: rgb);
@@ -64,6 +64,10 @@
 .form-control,
 .form-select {
     background-color: var(--bs-tertiary-bg);
+}
+
+.form-control[readonly] {
+    background-color: var(--bs-secondary-bg);
 }
 
 [data-bs-theme="light"] .btn-primary {

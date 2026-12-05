@@ -38,7 +38,7 @@ final class SiteController extends AbstractAdminController
             return $this->redirect(Router::getInstance()->path('admin_site'), 303);
         }
 
-        return $this->render('admin/site.twig', ['form' => $form]);
+        return $this->render('admin/site/index.twig', ['form' => $form]);
     }
 
     private function validate(Form $form, string $savedUrl): bool

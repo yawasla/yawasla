@@ -13,9 +13,11 @@ use Yawasla\Http\Route;
 use Yawasla\I18n\Translator;
 use Yawasla\Model\User;
 
-#[Route('/admin', auth: 'admin')]
+#[Route('/admin', auth: 'user')]
 final class DashboardController extends AbstractAdminController
 {
+    private const DEFAULT_ORDER = ['Janaza/latest', 'Communication/subscribers', 'Article/latest', 'Admin/organizations'];
+
     #[Route('', name: 'admin')]
     public function index(): string
     {
@@ -69,7 +71,7 @@ final class DashboardController extends AbstractAdminController
             }
         }
 
-        uasort($cards, fn (array $a, array $b): int => [!$a['core'], mb_strtolower($a['title']), $a['name']] <=> [!$b['core'], mb_strtolower($b['title']), $b['name']]);
+        uasort($cards, fn (array $a, array $b): int => [$this->rank($a['id']), !$a['core'], mb_strtolower($a['title']), $a['name']] <=> [$this->rank($b['id']), !$b['core'], mb_strtolower($b['title']), $b['name']]);
 
         $saved = Auth::getInstance()->user()['preferences']['dashboard'] ?? [];
         $ordered = [];
@@ -81,5 +83,12 @@ final class DashboardController extends AbstractAdminController
         }
 
         return array_values($ordered + $cards);
+    }
+
+    private function rank(string $id): int
+    {
+        $rank = array_search($id, self::DEFAULT_ORDER, true);
+
+        return $rank === false ? count(self::DEFAULT_ORDER) : $rank;
     }
 }
