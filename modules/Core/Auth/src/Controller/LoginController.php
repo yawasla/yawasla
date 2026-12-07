@@ -263,7 +263,12 @@ final class LoginController extends AbstractController
             'password_confirm' => ['required' => true, 'type' => 'password'],
         ]);
 
-        if ($this->posted() && $form->validate(Request::getInstance()->post()) && Password::checkForm($form)) {
+        if ($this->posted()) {
+            $form->validate(Request::getInstance()->post());
+            Password::checkForm($form);
+        }
+
+        if ($this->posted() && !$form->hasErrors()) {
             $userId = $tokens->use($token, $type);
 
             if ($userId === null || (new User())->findActive($userId) === null) {

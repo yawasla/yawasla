@@ -31,19 +31,19 @@ final class Password
         $password = $form->value('password');
         $translator = Translator::getInstance();
 
+        $valid = true;
+
         if (!self::isValid($password)) {
             $form->addError('password', $translator->trans('At least %min% characters, including a digit and a symbol.', ['%min%' => self::MIN_LENGTH]));
-
-            return false;
+            $valid = false;
         }
 
         if ($password !== $form->value('password_confirm')) {
             $form->addError('password_confirm', $translator->trans('The passwords do not match.'));
-
-            return false;
+            $valid = false;
         }
 
-        return true;
+        return $valid;
     }
 
     public static function hash(#[\SensitiveParameter] string $password): string

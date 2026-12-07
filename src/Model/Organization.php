@@ -37,7 +37,7 @@ final class Organization
     /** @return list<array<string, mixed>> */
     public function secondaries(int $mainId): array
     {
-        $rows = $this->db()->select('organization', $this->columns(), ['parent_id' => $mainId, 'ORDER' => ['name' => 'ASC']]);
+        $rows = $this->db()->select('organization', $this->columns(), ['parent_id' => $mainId, 'ORDER' => ['is_activated' => 'DESC', 'name' => 'ASC']]);
 
         return array_values(array_filter(array_map($this->normalize(...), $rows)));
     }
@@ -46,6 +46,11 @@ final class Organization
     public function ids(): array
     {
         return array_map('intval', $this->db()->select('organization', 'id', ['ORDER' => ['id' => 'ASC']]));
+    }
+
+    public function isActive(int $id): bool
+    {
+        return $this->db()->has('organization', ['id' => $id, 'is_activated' => 1]);
     }
 
     /** @param array<string, mixed> $organization */
@@ -97,6 +102,14 @@ final class Organization
             || $db->has('janaza', ['organization_id' => $id]);
     }
 
+    public function setActivated(int $id, bool $activated): void
+    {
+        $this->db()->update('organization', [
+            'is_activated' => $activated ? 1 : 0,
+            'deactivated_at' => $activated ? null : date('Y-m-d H:i:s'),
+        ], ['id' => $id, 'parent_id[!]' => null]);
+    }
+
     public function delete(int $id): void
     {
         $this->db()->delete('organization', ['id' => $id, 'parent_id[!]' => null]);
@@ -121,7 +134,7 @@ final class Organization
     /** @return list<string> */
     private function columns(): array
     {
-        return ['id', 'parent_id', ...array_keys(self::FIELDS)];
+        return ['id', 'parent_id', 'is_activated', ...array_keys(self::FIELDS)];
     }
 
     /** @return array<string, mixed>|null */
@@ -133,6 +146,7 @@ final class Organization
 
         $row['id'] = (int) $row['id'];
         $row['parent_id'] = $row['parent_id'] === null ? null : (int) $row['parent_id'];
+        $row['is_activated'] = (bool) $row['is_activated'];
 
         return $row;
     }

@@ -23,10 +23,11 @@
                 </thead>
                 <tbody>
                     {% for user in users %}
+                        {% set organization = organizations[user.organization_id]|default(null) %}
                         <tr>
                             <td class="fw-semibold">{{ user.first_name }} {{ user.last_name }}</td>
                             <td data-label="{{ 'Email'|trans }}">{{ user.email }}</td>
-                            <td data-label="{{ 'Organization'|trans }}">{{ organizations[user.organization_id]|default('') }}</td>
+                            <td data-label="{{ 'Organization'|trans }}">{{ organization ? organization.name : '' }}</td>
                             <td data-label="{{ 'Role'|trans }}">{{ 'admin' in user.roles ? 'Admin'|trans : 'User'|trans }}</td>
                             <td data-label="{{ 'Status'|trans }}">{% include 'admin/users/status.twig' %}</td>
                             <td class="text-nowrap" data-label="{{ 'Last sign-in'|trans }}">{{ user.connected_at ? user.connected_at|date('d/m/Y H:i') : '—' }}</td>
@@ -34,7 +35,7 @@
                                 <div class="d-inline-flex flex-wrap gap-2">
                                     <a class="btn btn-sm btn-outline-secondary text-nowrap" href="{{ path('admin_users_edit', {id: user.id}) }}">{{ icon('pencil-simple') }} {{ 'Edit'|trans }}</a>
                                     {% if user.id != admin.user.id %}
-                                        <form method="post" data-shader-ui="form" action="{{ path('admin_users_status', {id: user.id}) }}">
+                                        <form method="post" data-shader-ui="form" action="{{ path('admin_users_status', {id: user.id}) }}"{% if user.is_activated %} data-confirm="{{ 'Are you sure you want to deactivate %name% (%organization%)? This person will no longer be able to sign in.'|trans({'%name%': user.first_name ~ ' ' ~ user.last_name, '%organization%': organization ? organization.name : ''}) }}"{% endif %}>
                                             {{ csrf() }}
                                             {% if user.is_activated %}
                                                 <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">{{ icon('prohibit') }} {{ 'Deactivate'|trans }}</button>

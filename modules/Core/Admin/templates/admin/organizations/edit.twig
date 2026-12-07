@@ -5,6 +5,12 @@
 {% block main %}
     <div class="row">
         <div class="col-12 col-lg-9 col-xl-7">
+            {% if organization and not organization.is_activated %}
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="badge text-bg-secondary">{{ 'Organization deactivated'|trans }}</span>
+                    <span class="small text-body-secondary">{{ 'Its publications are hidden from the site and its users cannot sign in.'|trans }}</span>
+                </div>
+            {% endif %}
             <div class="card shadow-sm">
                 <div class="card-body p-4">
                     <form method="post" data-shader-ui="form" data-sui-guide action="{{ organization ? path('admin_organizations_edit', {id: organization.id}) : path('admin_organizations_new') }}">
@@ -15,7 +21,13 @@
                             <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
                             <a class="btn btn-outline-secondary" href="{{ path('admin_organizations') }}">{{ 'Cancel'|trans }}</a>
                             {% if organization and organization.parent_id %}
-                                <button type="submit" form="organization-delete" class="btn btn-outline-danger ms-auto">{{ icon('trash') }} {{ 'Delete'|trans }}</button>
+                                {% if not organization.is_activated %}
+                                    <button type="submit" form="organization-status" class="btn btn-outline-success ms-auto">{{ icon('check') }} {{ 'Reactivate'|trans }}</button>
+                                {% elseif used %}
+                                    <button type="submit" form="organization-status" class="btn btn-outline-danger ms-auto">{{ icon('prohibit') }} {{ 'Deactivate'|trans }}</button>
+                                {% else %}
+                                    <button type="submit" form="organization-delete" class="btn btn-outline-danger ms-auto">{{ icon('trash') }} {{ 'Delete'|trans }}</button>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </form>
@@ -23,6 +35,9 @@
             </div>
             {% if organization and organization.parent_id %}
                 <form method="post" id="organization-delete" action="{{ path('admin_organizations_delete', {id: organization.id}) }}">
+                    {{ csrf() }}
+                </form>
+                <form method="post" id="organization-status" action="{{ path('admin_organizations_status', {id: organization.id}) }}"{% if organization.is_activated %} data-confirm="{{ 'Are you sure you want to deactivate %name%? Its publications will be hidden from the site and its users will no longer be able to sign in.'|trans({'%name%': organization.name}) }}"{% endif %}>
                     {{ csrf() }}
                 </form>
             {% endif %}

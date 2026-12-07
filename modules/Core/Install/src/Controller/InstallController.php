@@ -186,19 +186,19 @@ final class InstallController extends AbstractController
         $password = $form->value('password');
         $translator = Translator::getInstance();
 
+        $valid = true;
+
         if ($password !== '' && !Password::isValid($password)) {
             $form->addError('password', $translator->trans('At least %min% characters, including a digit and a symbol.', ['%min%' => Password::MIN_LENGTH]));
-
-            return false;
+            $valid = false;
         }
 
         if ($password !== $form->value('password_confirm')) {
             $form->addError('password_confirm', $translator->trans('The passwords do not match.'));
-
-            return false;
+            $valid = false;
         }
 
-        return true;
+        return $valid;
     }
 
     /** @param array{step: int, site: array<string, string>, organization: array<string, string>, admin: array<string, string>} $state */

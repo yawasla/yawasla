@@ -33,7 +33,7 @@ final class UserController extends AbstractAdminController
     {
         return $this->render('admin/users/index.twig', [
             'users' => (new User())->all(),
-            'organizations' => array_column($this->organizations(), 'name', 'id'),
+            'organizations' => array_column($this->organizations(), null, 'id'),
         ]);
     }
 
@@ -121,7 +121,7 @@ final class UserController extends AbstractAdminController
     {
         $user = (new User())->details($id) ?? throw new NotFoundException();
 
-        if (Form::validToken(Request::getInstance()->post()) && $user['is_activated'] && $user['connected_at'] === null) {
+        if (Form::validToken(Request::getInstance()->post()) && $user['is_activated'] && $user['connected_at'] === null && (new Organization())->isActive($user['organization_id'])) {
             $this->sendInvite($user);
 
             return $this->done('Invitation sent to %email%.', ['%email%' => $user['email']]);
@@ -137,14 +137,17 @@ final class UserController extends AbstractAdminController
     private function validate(Form $form, ?array $user): ?array
     {
         $translator = Translator::getInstance();
-        $valid = $form->validate(Request::getInstance()->post());
+        $form->validate(Request::getInstance()->post());
+
+        if ($form->error(Form::GLOBAL_ERROR) !== '') {
+            return null;
+        }
+
         $role = $form->value('role');
         $mainId = (int) ((new Organization())->main()['id'] ?? 0);
 
         if (!in_array($role, User::ROLES, true)) {
             $form->addError('role', $translator->trans('Invalid choice.'));
-
-            return null;
         }
 
         if ($user !== null) {
@@ -154,36 +157,26 @@ final class UserController extends AbstractAdminController
         } else {
             $organizationId = (int) $form->value('organization_id');
 
-            if (!in_array($organizationId, (new Organization())->ids(), true)) {
+            if (!(new Organization())->isActive($organizationId)) {
                 $form->addError('organization_id', $translator->trans('Invalid choice.'));
-
-                return null;
             }
         }
 
         if ($role === 'admin' && $organizationId !== $mainId) {
             $form->addError('role', $translator->trans('Only accounts of the main organization can be admins.'));
-
-            return null;
         }
 
-        if ($user !== null) {
-            $refused = $this->roleRefusal($user, $role);
+        $refused = $user === null ? null : $this->roleRefusal($user, $role);
 
-            if ($refused !== null) {
-                $form->addError('role', $translator->trans($refused));
-
-                return null;
-            }
+        if ($refused !== null) {
+            $form->addError('role', $translator->trans($refused));
         }
 
         if ($form->error('email') === '' && (new User())->emailTaken($form->value('email'), $user['id'] ?? null)) {
             $form->addError('email', $translator->trans('This email address is already used by another active account.'));
-
-            return null;
         }
 
-        if (!$valid) {
+        if ($form->hasErrors()) {
             return null;
         }
 

@@ -22,16 +22,18 @@ final class User
 
     private const DETAILS = ['id', 'organization_id', 'email', 'first_name', 'last_name', 'phone', 'roles', 'created_at', 'connected_at', 'is_activated'];
 
+    private const ACTIVE = ['user.is_activated' => 1, 'organization.is_activated' => 1];
+
     /** @return array<string, mixed>|null */
     public function findActive(int $id): ?array
     {
-        return $this->find(['id' => $id, 'is_activated' => 1]);
+        return $this->find(['user.id' => $id]);
     }
 
     /** @return array<string, mixed>|null */
     public function findActiveByEmail(string $email): ?array
     {
-        return $this->find(['email' => $email, 'is_activated' => 1]);
+        return $this->find(['user.email' => $email]);
     }
 
     /** @return array<string, mixed>|null */
@@ -75,14 +77,14 @@ final class User
 
     public function passwordHash(string $email): ?string
     {
-        $hash = $this->db()->get('user', 'password', ['email' => $email, 'is_activated' => 1]);
+        $hash = $this->active('user.password', ['user.email' => $email]);
 
         return is_string($hash) ? $hash : null;
     }
 
     public function checkPassword(int $id, #[\SensitiveParameter] string $password): bool
     {
-        $hash = $this->db()->get('user', 'password', ['id' => $id, 'is_activated' => 1]);
+        $hash = $this->active('user.password', ['user.id' => $id]);
 
         return is_string($hash) && Password::verify($password, $hash);
     }
@@ -139,7 +141,7 @@ final class User
     /** @return array{old: string, new: string}|null */
     public function confirmEmail(int $id): ?array
     {
-        $row = $this->db()->get('user', ['email', 'email_verification'], ['id' => $id, 'is_activated' => 1]);
+        $row = $this->active(['user.email', 'user.email_verification'], ['user.id' => $id]);
         $email = is_array($row) ? $row['email_verification'] : null;
 
         if (!is_string($email) || $email === '' || $this->emailTaken($email, $id)) {
@@ -174,7 +176,7 @@ final class User
      */
     private function find(array $where): ?array
     {
-        $user = $this->db()->get('user', self::FIELDS, $where);
+        $user = $this->active(array_map(fn (string $field): string => 'user.' . $field, self::FIELDS), $where);
 
         if (!is_array($user)) {
             return null;
@@ -188,6 +190,15 @@ final class User
         unset($user['password']);
 
         return $user;
+    }
+
+    /**
+     * @param string|list<string> $columns
+     * @param array<string, mixed> $where
+     */
+    private function active(string|array $columns, array $where): mixed
+    {
+        return $this->db()->get('user', ['[><]organization' => ['organization_id' => 'id']], $columns, $where + self::ACTIVE);
     }
 
     /** @return array<string, mixed>|null */

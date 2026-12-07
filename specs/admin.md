@@ -59,6 +59,7 @@ Deux pages de `Core/Admin`, `auth: 'admin'`, au menu (`globe`, `buildings`) :
 | GET | `/admin/organizations/check` | `admin_organizations_check` |
 | GET, POST | `/admin/organizations/{id}` | `admin_organizations_edit` |
 | POST | `/admin/organizations/{id}/delete` | `admin_organizations_delete` |
+| POST | `/admin/organizations/{id}/status` | `admin_organizations_status` |
 
 - Une méthode par page comme `/login` : `Form::validate()`, puis flash et 303 (Site : même URL ; organisation : liste) ; erreurs réaffichées sur place
 - Partagé avec l'install : règles (`Setting::FIELDS`, `Organization::FIELDS`), partials `main/partials/site-fields.twig` et `organization-fields.twig` (`full` pour tous les champs), `@main/ts/seo.ts`, traductions dans `Core/Main`
@@ -71,8 +72,9 @@ Deux pages de `Core/Admin`, `auth: 'admin'`, au menu (`globe`, `buildings`) :
 
 **Organisations** : la principale et ses secondaires (`specs/database.md`).
 - Liste : la principale, puis les secondaires par nom. Ajouter, modifier une secondaire ; la principale se modifie mais ne se supprime pas
-- Supprimer une secondaire : bouton sur sa page, refusé (flash) si des news, janaza ou utilisateurs y sont rattachés ; la principale n'a pas le bouton et la suppression est aussi refusée côté serveur
-- Désactiver une secondaire (`deactivated_at`, `is_activated`), jamais la principale : ses publications et sa fiche sont retirées du site (détail avec le front). Ses utilisateurs ne sont pas désactivés mais ne peuvent plus se connecter ; ceux dont l'invitation est en attente sont désactivés
+- Supprimer une secondaire : seulement si rien n'y est rattaché (news, janaza, utilisateurs), sinon on la désactive. Jamais la principale (refusé aussi côté serveur)
+- Désactiver (avec confirmation) / réactiver : ne touche que l'organisation, chaque lecture vérifie `organization.is_activated`. Ses utilisateurs ne peuvent plus se connecter (requêtes « compte actif » de `User` jointes à `organization`, sessions en cours comprises) ; elle disparaît des choix (nouvel utilisateur, news, janaza)
+- À faire avec leurs modules : ses news, janaza et sa fiche masquées sur le site, aucun envoi de ses contenus par le cron
 - Champs : nom (requis, unique sans tenir compte de la casse : erreur sur le champ), identifiant libre « (SIREN, RNA, etc.) », email, téléphone, fax, adresse, code postal, ville, pays, site web. Champ vidé : `NULL`
 - Pas d'affichage public pour l'instant
 - Coordonnées incomplètes (`Organization::incomplete()` : adresse, ville, email ou téléphone vide) : avertissement sous la principale dans la liste seulement, pas sur la carte du tableau de bord
@@ -89,7 +91,7 @@ Deux rôles, dans `user.roles` (JSON) : `["admin"]` ou `[]` (user).
 
 - Un user de la principale ne publie que pour la principale : la règle est la même pour toutes les organisations, seul l'admin publie pour toutes
 - Point d'entrée unique, `Auth::organizationIds()` : toutes les organisations pour un admin, la sienne seulement pour un user. News et Janaza filtrent leurs listes par là ; à l'enregistrement, le serveur revérifie l'organisation (un user ne la choisit pas : le champ n'est affiché qu'à l'admin, et celle du user est imposée)
-- Rôle admin refusé côté serveur pour un compte d'une secondaire. Comme un utilisateur ne change jamais d'organisation (`specs/database.md`), un user de secondaire ne devient jamais admin
+- Rôle admin refusé côté serveur pour un compte d'une secondaire (rôle en lecture seule sur sa fiche). Comme un utilisateur ne change jamais d'organisation (`specs/database.md`), un user de secondaire ne devient jamais admin
 - Premier compte : admin de la principale, créé par l'install
 
 Pages de `Core/Admin`, `auth: 'admin'` sauf « Mon compte », au menu (`users`) :
@@ -124,7 +126,7 @@ Même fonctionnement que les organisations : `Form::validate()`, flash et 303 ve
 - Statut « invitation en attente » tant que `connected_at` est `NULL`. Bouton « Renvoyer l'invitation » (`admin_users_invite`) dans ce cas seulement : annule les invitations précédentes du compte et en envoie une nouvelle
 - Invitation expirée : l'admin la renvoie ; le reset du mot de passe marche aussi
 
-**Désactivation** : bouton sur la fiche (`admin_users_status`, désactiver ou réactiver).
+**Désactivation** : bouton sur la fiche et dans la liste (`admin_users_status`, désactiver ou réactiver), avec confirmation (nom et organisation du compte).
 - `is_activated` et `deactivated_at` mis à jour ensemble, jetons valables du compte annulés ; l'accès tombe à la requête suivante (`specs/auth.md`)
 - Refus (flash), aussi côté serveur : se désactiver soi-même, retirer son propre rôle admin, désactiver ou rétrograder le dernier admin actif
 

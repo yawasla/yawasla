@@ -5,10 +5,12 @@
 {% block main %}
     <div class="row">
         <div class="col-12 col-lg-9 col-xl-7">
+            {% set organization = user ? organizations|filter(o => o.id == user.organization_id)|first : null %}
+            {% set invitable = user and user.is_activated and not user.connected_at and organization and organization.is_activated %}
             {% if user %}
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
                     {% include 'admin/users/status.twig' %}
-                    {% if user.is_activated and not user.connected_at %}
+                    {% if invitable %}
                         <button type="submit" form="user-invite" class="btn btn-sm btn-outline-secondary">{{ icon('envelope-simple') }} {{ 'Send the invitation again'|trans }}</button>
                     {% endif %}
                 </div>
@@ -28,15 +30,23 @@
                         </div>
                         {% include 'main/partials/field.twig' with {name: 'email', label: 'Email'|trans, type: 'email', required: true, maxlength: 255, help: user ? 'The previous address is notified of the change.'|trans : 'An invitation will be sent to this address.'|trans} %}
                         {% include 'main/partials/field.twig' with {name: 'phone', label: 'Phone'|trans, type: 'tel', maxlength: 30} %}
-                        {% include 'admin/users/select.twig' with {name: 'role', label: 'Role'|trans, options: [{value: 'user', text: 'User'|trans}, {value: 'admin', text: 'Admin'|trans}], data: {'user-role': ''}, help: 'An admin manages the whole site and always belongs to the main organization.'|trans} %}
+                        {% if user and organization and organization.parent_id %}
+                            <input type="hidden" name="role" value="user">
+                            <div class="mb-3">
+                                <label class="form-label" for="field-role">{{ 'Role'|trans }}</label>
+                                <input class="form-control" id="field-role" type="text" value="{{ 'User'|trans }}" readonly aria-describedby="field-role-help">
+                                <div class="form-text" id="field-role-help">{{ 'Only accounts of the main organization can be admins. To make this person an admin, deactivate this account and create one in the main organization.'|trans }}</div>
+                            </div>
+                        {% else %}
+                            {% include 'admin/users/select.twig' with {name: 'role', label: 'Role'|trans, options: [{value: 'user', text: 'User'|trans}, {value: 'admin', text: 'Admin'|trans}], data: {'user-role': ''}, help: 'An admin manages the whole site and always belongs to the main organization.'|trans} %}
+                        {% endif %}
                         {% if user %}
-                            {% set organization = organizations|filter(o => o.id == user.organization_id)|first %}
                             <div class="mb-3">
                                 <label class="form-label" for="field-organization">{{ 'Organization'|trans }}</label>
                                 <input class="form-control" id="field-organization" type="text" value="{{ organization ? (organization.parent_id ? organization.name : '%name% (main)'|trans({'%name%': organization.name})) : '' }}" readonly>
                             </div>
                         {% else %}
-                            {% include 'admin/users/select.twig' with {name: 'organization_id', label: 'Organization'|trans, options: organizations|map(o => {value: o.id, text: o.parent_id ? o.name : '%name% (main)'|trans({'%name%': o.name})}), data: {'user-organization': '', main: (organizations|first).id}, help: 'A user belongs to a single organization, which cannot be changed.'|trans} %}
+                            {% include 'admin/users/select.twig' with {name: 'organization_id', label: 'Organization'|trans, options: organizations|filter(o => o.is_activated)|map(o => {value: o.id, text: o.parent_id ? o.name : '%name% (main)'|trans({'%name%': o.name})}), data: {'user-organization': '', main: (organizations|first).id}, help: 'A user belongs to a single organization, which cannot be changed.'|trans} %}
                         {% endif %}
                         <div class="d-flex flex-wrap gap-2">
                             <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
@@ -53,8 +63,8 @@
                 </div>
             </div>
             {% if user %}
-                <form method="post" id="user-status" action="{{ path('admin_users_status', {id: user.id}) }}">{{ csrf() }}</form>
-                {% if user.is_activated and not user.connected_at %}
+                <form method="post" id="user-status" action="{{ path('admin_users_status', {id: user.id}) }}"{% if user.is_activated %} data-confirm="{{ 'Are you sure you want to deactivate %name% (%organization%)? This person will no longer be able to sign in.'|trans({'%name%': user.first_name ~ ' ' ~ user.last_name, '%organization%': organization ? organization.name : ''}) }}"{% endif %}>{{ csrf() }}</form>
+                {% if invitable %}
                     <form method="post" id="user-invite" action="{{ path('admin_users_invite', {id: user.id}) }}">{{ csrf() }}</form>
                 {% endif %}
             {% endif %}

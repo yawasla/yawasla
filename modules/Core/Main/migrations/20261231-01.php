@@ -35,6 +35,8 @@ return new class extends AbstractMigration {
             parent_id INT UNSIGNED NULL,
             created_at DATETIME NOT NULL,
             updated_at DATETIME NOT NULL,
+            deactivated_at DATETIME NULL,
+            is_activated BOOLEAN NOT NULL DEFAULT 1,
             CONSTRAINT {organization_parent_id_fk} FOREIGN KEY (parent_id) REFERENCES {organization} (id)
         )');
         $this->sql('CREATE TABLE {user} (

@@ -49,7 +49,7 @@
 `public/index.php` → `bootstrap.php` (en-têtes de sécurité, autoload des modules, gestion des erreurs) → `Router` (route compilée → contrôleur d'un module) → `Controller::render()` (Twig, barre de debug en dev).
 
 **Accès** : `#[Route(..., auth: 'guest'|'user'|'admin')]`, sur la classe (hérité par ses méthodes) ou sur la méthode, qui l'emporte.
-- `guest` : tout le monde ; `user` : compte connecté et actif ; `admin` : compte avec le rôle `admin` (inclut `user`)
+- `guest` : tout le monde ; `user` : compte connecté et actif, dans une organisation active ; `admin` : compte avec le rôle `admin` (inclut `user`)
 - Le Router vérifie la session avant d'instancier le contrôleur. Refus : non connecté, `/admin/*` → 302 vers `/login`, ailleurs 404 ; connecté sans le droit → 403. Détail : `specs/auth.md`
 - Par défaut `guest`, sauf en **strict route mode** : aucun défaut, chaque route doit déclarer son `auth`. Le mode se définit dans le contrôleur abstrait (désactivé dans `AbstractController`, activé dans `AbstractAdminController`)
 - Refusé à la compilation (`LogicException`) : valeur d'`auth` inconnue, route sans `auth` en strict route mode, route `/admin` dont le contrôleur n'hérite pas d'`AbstractAdminController` (qui envoie aussi `no-store` et `noindex`) et l'inverse (contrôleur admin hors `/admin` : il passerait la maintenance), `auth: 'guest'` sur un contrôleur admin
@@ -58,6 +58,8 @@
 **Langue** : `/admin`, `/login` et `/install` portent la langue dans l'URL (`/admin/fr/…`, `/login/ar/reset`, `/install/fr`), retirée avant le match (`Router::LOCALIZED`) ; sans préfixe : la langue de `APP_LANG` (anglais si absente ou inconnue), les autres langues ont leur préfixe (`/login/en` si `APP_LANG=fr`). `path()` et `localize()` ajoutent la langue en cours. Sur ces pages, `main/layout.twig` affiche un bouton rond flottant en haut (menu des trois langues, même page dans l'autre langue, via `locale_urls()`) ; le bouton du thème est en bas. Ailleurs, la langue vient de `APP_LANG` et le bouton n'apparaît pas.
 
 **Messages flash** : `Session::flash($type, $message)` (`success`, `info`, `warning`, `danger`, sinon exception), message déjà traduit, affiché une fois par `main/partials/flash.twig` (inclus dans les layouts de connexion et d'admin), toujours échappé. Notification Toast de Bootstrap en pilule, en bas à droite (à gauche en arabe), sur mobile en bas à gauche (à droite en arabe) à côté du bouton de thème ; sur écran plus large, remontée au-dessus de ce bouton ; toujours au-dessus de la barre de debug (`:has()`). Rendue visible dans le HTML (lisible sans JS) et fermable ; succès et info disparaissent après 5 s (`data-flash-autohide`, `app.ts`), `danger` et `warning` restent jusqu'à fermeture (`role="alert"`, sinon `status`). `flashes()` ne démarre pas de session sans cookie.
+
+**Formulaires** : toutes les vérifications passent avant de répondre (`Form::validate()`, puis celles du contrôleur), et toutes les erreurs s'affichent d'un coup, jamais une par envoi. Seul un jeton CSRF invalide arrête tout.
 
 **Paramètres** : le type vient de la signature de la méthode, sans syntaxe dans le chemin. Chaque `{param}` correspond au paramètre de la méthode du même nom, transmis par nom.
 - `string` : `[^/]+`, en 404 s'il contient `/`, `\`, `..` ou un caractère de contrôle

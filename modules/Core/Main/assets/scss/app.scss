@@ -68,6 +68,7 @@
 
 .form-control[readonly] {
     background-color: var(--bs-secondary-bg);
+    color: var(--bs-tertiary-color);
 }
 
 [data-bs-theme="light"] .btn-primary {
@@ -174,6 +175,6 @@ body:has(.debug-bar) .flash-stack {
 }
 
 .form-control::placeholder {
-    color: var(--bs-secondary-color);
+    color: var(--bs-tertiary-color);
     opacity: 0.5;
 }

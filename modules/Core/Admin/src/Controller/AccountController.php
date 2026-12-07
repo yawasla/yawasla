@@ -119,7 +119,9 @@ final class AccountController extends AbstractAdminController
             return $this->done('danger', $translator->trans('Too many attempts. Please try again in an hour.'));
         }
 
-        if (!$form->validate(Request::getInstance()->post())) {
+        $form->validate(Request::getInstance()->post());
+
+        if ($form->error(Form::GLOBAL_ERROR) !== '') {
             return null;
         }
 
@@ -127,11 +129,11 @@ final class AccountController extends AbstractAdminController
 
         if (!$users->checkPassword($user['id'], $form->value('current_password'))) {
             $form->addError('current_password', $translator->trans('Incorrect password.'));
-
-            return null;
         }
 
-        if (!Password::checkForm($form)) {
+        Password::checkForm($form);
+
+        if ($form->hasErrors()) {
             return null;
         }
 

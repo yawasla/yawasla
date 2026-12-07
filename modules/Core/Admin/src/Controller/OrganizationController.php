@@ -73,7 +73,28 @@ final class OrganizationController extends AbstractAdminController
             return $this->done('Organization saved.');
         }
 
-        return $this->render('admin/organizations/edit.twig', ['form' => $form, 'organization' => $organization]);
+        return $this->render('admin/organizations/edit.twig', ['form' => $form, 'organization' => $organization, 'used' => $model->used($id)]);
+    }
+
+    #[Route('/{id}/status', name: 'admin_organizations_status', methods: ['POST'])]
+    public function status(int $id): string
+    {
+        $model = new Organization();
+        $organization = $model->find($id) ?? throw new NotFoundException();
+
+        if (Form::validToken(Request::getInstance()->post())) {
+            if ($organization['parent_id'] === null) {
+                Session::getInstance()->flash('danger', Translator::getInstance()->trans('The main organization cannot be deactivated.'));
+
+                return $this->redirect(Router::getInstance()->path('admin_organizations'), 303);
+            }
+
+            $model->setActivated($id, !$organization['is_activated']);
+
+            return $this->done($organization['is_activated'] ? 'Organization deactivated.' : 'Organization reactivated.');
+        }
+
+        return $this->redirect(Router::getInstance()->path('admin_organizations'), 303);
     }
 
     #[Route('/{id}/delete', name: 'admin_organizations_delete', methods: ['POST'])]

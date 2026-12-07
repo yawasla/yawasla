@@ -137,4 +137,12 @@ return [
     'Actions' => 'Actions',
     '%name% (main)' => '%name% (principale)',
     '%email% is already used by another active account.' => '%email% est déjà utilisée par un autre compte actif.',
+    'The main organization cannot be deactivated.' => 'L\'organisation principale ne peut pas être désactivée.',
+    'Organization deactivated.' => 'Organisation désactivée.',
+    'Organization reactivated.' => 'Organisation réactivée.',
+    'Organization deactivated' => 'Organisation désactivée',
+    'Its publications are hidden from the site and its users cannot sign in.' => 'Ses publications ne sont plus visibles sur le site et ses utilisateurs ne peuvent plus se connecter.',
+    'Are you sure you want to deactivate %name%? Its publications will be hidden from the site and its users will no longer be able to sign in.' => 'Êtes-vous sûr de vouloir désactiver %name% ? Ses publications ne seront plus visibles sur le site et ses utilisateurs ne pourront plus se connecter.',
+    'Are you sure you want to deactivate %name% (%organization%)? This person will no longer be able to sign in.' => 'Êtes-vous sûr de vouloir désactiver %name% (%organization%) ? Cette personne ne pourra plus se connecter.',
+    'Only accounts of the main organization can be admins. To make this person an admin, deactivate this account and create one in the main organization.' => 'Seuls les comptes de l\'organisation principale peuvent être admins. Pour en faire un admin, désactivez ce compte et créez-en un dans la principale.',
 ];
