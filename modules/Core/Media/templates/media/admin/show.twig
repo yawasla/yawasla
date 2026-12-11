@@ -76,6 +76,9 @@
                         <dd class="mb-0">{{ media.created_at|date('d/m/Y H:i') }}{% if media.author %} · {{ media.author }}{% endif %}</dd>
                     </dl>
                     {% if usage > 0 %}<p class="small text-warning-emphasis">{{ icon('warning') }} {{ 'Used in %count% publications.'|trans({'%count%': usage}) }}</p>{% endif %}
+                    {% if not editable %}
+                        <p class="small text-body-secondary mb-0">{{ icon('lock-simple') }} {{ 'Only its author and administrators can change it.'|trans }}</p>
+                    {% else %}
                     <div class="d-flex flex-wrap gap-2">
                         <form method="post" action="{{ path('admin_media_status', {id: media.id}) }}"{% if media.is_published and usage > 0 %} data-confirm="{{ ('Unpublish %name%?'|trans({'%name%': media.name}) ~ used) }}"{% endif %}>
                             {{ csrf() }}
@@ -90,9 +93,10 @@
                             <button type="submit" class="btn btn-outline-danger">{{ icon('trash') }} {{ 'Delete'|trans }}</button>
                         </form>
                     </div>
+                    {% endif %}
                 </div>
             </div>
-            {% if media.kind == 'image' %}
+            {% if editable and media.kind == 'image' %}
                 <div class="card shadow-sm mb-4">
                     <div class="card-body p-4">
                         <form method="post" data-shader-ui="form" data-sui-guide action="{{ path('admin_media_alt', {id: media.id}) }}">
@@ -104,6 +108,7 @@
                     </div>
                 </div>
             {% endif %}
+            {% if editable %}
             <div class="card shadow-sm">
                 <div class="card-body p-4">
                     <h2 class="h6">{{ 'Replace the file'|trans }}</h2>
@@ -111,6 +116,7 @@
                     {% include 'media/admin/upload.twig' with {action: path('admin_media_replace', {id: media.id}), label: 'Drop the new file here or click to choose it'|trans, button: 'Replace'|trans} %}
                 </div>
             </div>
+            {% endif %}
         </div>
     </div>
 {% endblock %}

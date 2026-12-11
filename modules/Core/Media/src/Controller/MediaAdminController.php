@@ -7,6 +7,7 @@ namespace Yawasla\Module\Core\Media\Controller;
 use Yawasla\Auth\Auth;
 use Yawasla\Controller\AbstractAdminController;
 use Yawasla\Form\Form;
+use Yawasla\Http\ForbiddenException;
 use Yawasla\Http\NotFoundException;
 use Yawasla\Http\Request;
 use Yawasla\Http\Route;
@@ -89,7 +90,7 @@ final class MediaAdminController extends AbstractAdminController
     public function alt(int $id): string
     {
         $model = new Media();
-        $media = $model->find($id) ?? throw new NotFoundException();
+        $media = $this->editable($model, $id);
 
         if ($media['kind'] !== 'image') {
             throw new NotFoundException();
@@ -110,7 +111,7 @@ final class MediaAdminController extends AbstractAdminController
     public function replace(int $id): string
     {
         $model = new Media();
-        $media = $model->find($id) ?? throw new NotFoundException();
+        $media = $this->editable($model, $id);
         $form = new Form([]);
         $upload = $this->upload($form);
 
@@ -138,7 +139,7 @@ final class MediaAdminController extends AbstractAdminController
     public function status(int $id): string
     {
         $model = new Media();
-        $media = $model->find($id) ?? throw new NotFoundException();
+        $media = $this->editable($model, $id);
         $back = Router::getInstance()->path('admin_media_show', ['id' => $id]);
 
         if (!Form::validToken(Request::getInstance()->post())) {
@@ -161,7 +162,7 @@ final class MediaAdminController extends AbstractAdminController
     public function delete(int $id): string
     {
         $model = new Media();
-        $media = $model->find($id) ?? throw new NotFoundException();
+        $media = $this->editable($model, $id);
 
         if (!Form::validToken(Request::getInstance()->post())) {
             return $this->redirect(Router::getInstance()->path('admin_media_show', ['id' => $id]), 303);
@@ -207,6 +208,7 @@ final class MediaAdminController extends AbstractAdminController
 
         return $this->render('media/admin/show.twig', [
             'media' => $media,
+            'editable' => $this->canEdit($media),
             'form' => $form,
             'altForm' => $altForm ?? new Form(self::ALT, $media),
             'usage' => $model->usage($id),
@@ -214,6 +216,26 @@ final class MediaAdminController extends AbstractAdminController
             'size' => Upload::size($media['size']),
             'limit' => Upload::size(Upload::limit()),
         ]);
+    }
+
+    /** @param array<string, mixed> $media */
+    private function canEdit(array $media): bool
+    {
+        $auth = Auth::getInstance();
+
+        return $auth->allows('admin') || $media['user_id'] === (int) ($auth->user()['id'] ?? 0);
+    }
+
+    /** @return array<string, mixed> */
+    private function editable(Media $model, int $id): array
+    {
+        $media = $model->find($id) ?? throw new NotFoundException();
+
+        if (!$this->canEdit($media)) {
+            throw new ForbiddenException();
+        }
+
+        return $media;
     }
 
     private function upload(Form $form): ?Upload

@@ -24,6 +24,7 @@ final class Media
         'publication.created_at',
         'publication.published_at',
         'publication.is_published',
+        'publication.user_id',
         'user.first_name',
         'user.last_name',
     ];
@@ -190,6 +191,7 @@ final class Media
             'created_at' => (string) $row['created_at'],
             'published_at' => $row['published_at'] === null ? null : (string) $row['published_at'],
             'is_published' => (bool) $row['is_published'],
+            'user_id' => (int) $row['user_id'],
             'author' => trim($row['first_name'] . ' ' . $row['last_name']),
             'kind' => match (true) {
                 str_starts_with((string) $row['mime'], 'image/') => 'image',

@@ -32,6 +32,7 @@ return [
     'Next' => 'Suivant',
     'No media matches “%search%”.' => 'Aucun média ne correspond à « %search% ».',
     'No media yet.' => 'Aucun média pour l\'instant.',
+    'Only its author and administrators can change it.' => 'Seuls son auteur et les administrateurs peuvent le modifier.',
     'Open the PDF' => 'Ouvrir le PDF',
     'Original name' => 'Nom d\'origine',
     'Page %page% of %pages%' => 'Page %page% sur %pages%',

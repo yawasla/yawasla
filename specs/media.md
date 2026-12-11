@@ -101,7 +101,10 @@ Depuis l'admin, après confirmation (avec l'avertissement « utilisé dans N pub
 
 ## Admin
 
-Module `Core/Media` : entrée de menu dans `module.json` (icône `images`), `MediaAdminController` héritant d'`AbstractAdminController` (`MediaController` pour les routes publiques), `auth: 'user'` sur tout. Tout compte peut tout faire : envoyer, publier, dépublier, remplacer, supprimer.
+Module `Core/Media` : entrée de menu dans `module.json` (icône `images`), `MediaAdminController` héritant d'`AbstractAdminController` (`MediaController` pour les routes publiques), `auth: 'user'` sur tout. Tout compte voit et utilise tous les médias (liste, fiche, lien, code `[media:<id>]`) et peut en envoyer. Seuls l'auteur (`publication.user_id`) et un `admin` modifient un média : remplacer, publier / dépublier, texte alternatif, supprimer.
+- Limite les dégâts d'un compte volé ou mal intentionné. Remplacer est le plus dangereux : le lien partagé ne change pas, on mettrait n'importe quoi derrière un lien déjà reçu, au nom de la mosquée
+- Propriété d'une ligne en base, que la route ne peut pas déclarer (`auth` dit le niveau d'accès, pas à qui appartient le média) : une seule méthode, `MediaAdminController::canEdit()`, appelée par chaque action qui modifie avant tout traitement (aucun travail de GD pour un refus), 403 sinon ; elle masque aussi les actions de la fiche, remplacées par « Seuls son auteur et les administrateurs peuvent le modifier. »
+- Auteur désactivé : seul un admin modifie ses médias ; réactivé, il les retrouve
 
 **Page `/admin/media`** : formulaire d'envoi en haut, dans un bloc centré, puis la liste.
 - Envoi : un fichier à la fois, par une zone de dépôt (`@media/ts/media.ts`) : le champ fichier, invisible, couvre toute la zone, si bien que cliquer ou déposer un fichier marche aussi sans JS ; le script envoie le formulaire dès qu'un fichier est choisi ou déposé (« Envoi de … », zone désactivée pendant l'envoi), surligne la zone au survol et empêche le navigateur d'ouvrir un fichier lâché à côté. Bouton d'envoi seulement sans JS (`<noscript>`). Pas de champ nom : nom du fichier sans extension (255 caractères au plus). Slug tiré du nom, suffixé (`-2`, `-3`…) s'il est pris : `publication.slug` est unique pour tous les types

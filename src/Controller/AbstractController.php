@@ -41,7 +41,7 @@ abstract class AbstractController
         }
 
         header('Cache-Control: no-store');
-        $toolbar = $this->twig()->render('main/debug/toolbar.twig', $debug->collect());
+        $toolbar = $this->twig()->render('main/debug/toolbar.twig', $debug->collect() + ['in_admin' => $this instanceof AbstractAdminController]);
         $end = strripos($html, '</body>');
 
         return $end === false ? $html . $toolbar : substr_replace($html, $toolbar, $end, 0);

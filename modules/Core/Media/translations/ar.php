@@ -32,6 +32,7 @@ return [
     'Next' => 'التالي',
     'No media matches “%search%”.' => 'لا يوجد وسيط يطابق «%search%».',
     'No media yet.' => 'لا توجد وسائط بعد.',
+    'Only its author and administrators can change it.' => 'لا يمكن تعديله إلا من قِبل صاحبه والمسؤولين.',
     'Open the PDF' => 'فتح ملف PDF',
     'Original name' => 'الاسم الأصلي',
     'Page %page% of %pages%' => 'الصفحة %page% من %pages%',
