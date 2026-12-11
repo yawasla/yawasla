@@ -10,6 +10,7 @@ use Yawasla\Core\Maintenance;
 use Yawasla\Core\Modules;
 use Yawasla\Http\Request;
 use Yawasla\Http\Router;
+use Yawasla\I18n\Translator;
 use Yawasla\Model\Setting;
 
 abstract class AbstractAdminController extends AbstractController
@@ -80,6 +81,34 @@ abstract class AbstractAdminController extends AbstractController
         if ($active !== null) {
             $menu[$active]['active'] = true;
         }
+
+        return $this->sortMenu($menu);
+    }
+
+    /**
+     * @param list<array{route: string, label: string, icon: string, active: bool}> $menu
+     * @return list<array{route: string, label: string, icon: string, active: bool}>
+     */
+    private function sortMenu(array $menu): array
+    {
+        $translator = Translator::getInstance();
+        $collator = class_exists(\Collator::class) ? new \Collator($translator->locale()) : null;
+        $fold = fn (string $label): string => (string) @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', mb_strtolower($label));
+
+        usort($menu, function (array $a, array $b) use ($translator, $collator, $fold): int {
+            if ($a['route'] === 'admin' || $b['route'] === 'admin') {
+                return ($b['route'] === 'admin') <=> ($a['route'] === 'admin');
+            }
+
+            $first = $translator->trans($a['label']);
+            $second = $translator->trans($b['label']);
+
+            if ($collator !== null) {
+                return (int) $collator->compare($first, $second);
+            }
+
+            return strcmp($fold($first), $fold($second)) ?: strcmp($first, $second);
+        });
 
         return $menu;
     }

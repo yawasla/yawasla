@@ -108,6 +108,7 @@ return new class extends AbstractMigration {
             filename VARCHAR(255) NOT NULL,
             mime VARCHAR(100) NOT NULL,
             size INT NOT NULL,
+            alt VARCHAR(255) NULL,
             CONSTRAINT {media_publication_id_fk} FOREIGN KEY (publication_id) REFERENCES {publication} (id)
         )');
         $this->sql('CREATE TABLE {news} (

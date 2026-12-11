@@ -1,0 +1,16 @@
+{% set fileError = form.error('file') %}
+<form method="post" enctype="multipart/form-data" data-shader-ui="form" action="{{ action }}">
+    {{ csrf() }}
+    {% include 'main/partials/form-error.twig' %}
+    <div class="mb-3">
+        <div class="media-drop{{ fileError ? ' is-invalid' : '' }}" data-media-drop>
+            {{ icon('upload-simple') }}
+            <label class="fw-semibold" for="field-file">{{ label }}</label>
+            <span class="media-drop-name" data-media-drop-name data-sending="{{ 'Uploading %name%…'|trans }}" hidden></span>
+            <span class="small" id="field-file-help">{{ 'Images (JPEG, PNG, WebP), PDF, audio (MP3, M4A) or video (MP4, MOV). Maximum %max%.'|trans({'%max%': limit}) }}</span>
+            <input class="media-drop-input" id="field-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,audio/mp4,.m4a,video/mp4,video/quicktime,.mov" required aria-describedby="field-file-help{{ fileError ? ' field-file-error' : '' }}"{% if fileError %} aria-invalid="true"{% endif %}>
+        </div>
+        {% if fileError %}<div class="invalid-feedback d-block" id="field-file-error">{{ fileError }}</div>{% endif %}
+    </div>
+    <noscript><button type="submit" class="btn btn-primary">{{ icon('upload-simple') }} {{ button }}</button></noscript>
+</form>

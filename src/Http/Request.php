@@ -19,11 +19,15 @@ final class Request
     /** @var array<array-key, mixed> */
     private array $post;
 
+    /** @var array<array-key, mixed> */
+    private array $files;
+
     private function __construct()
     {
         $this->server = $_SERVER;
         $this->query = $_GET;
         $this->post = $_POST;
+        $this->files = $_FILES;
     }
 
     public function method(): string
@@ -70,6 +74,30 @@ final class Request
         $value = $this->query[$key] ?? null;
 
         return is_string($value) ? $value : null;
+    }
+
+    /** @return array{name: string, tmp_name: string, error: int, size: int}|null */
+    public function file(string $key): ?array
+    {
+        $file = $this->files[$key] ?? null;
+
+        if (!is_array($file) || !is_string($file['name'] ?? null) || !is_string($file['tmp_name'] ?? null) || !is_int($file['error'] ?? null) || !is_int($file['size'] ?? null)) {
+            return null;
+        }
+
+        return ['name' => $file['name'], 'tmp_name' => $file['tmp_name'], 'error' => $file['error'], 'size' => $file['size']];
+    }
+
+    public function header(string $name): ?string
+    {
+        $value = $this->server['HTTP_' . strtoupper(str_replace('-', '_', $name))] ?? null;
+
+        return is_string($value) ? $value : null;
+    }
+
+    public function postTooLarge(): bool
+    {
+        return $this->isPost() && $this->post === [] && $this->files === [] && (int) ($this->server['CONTENT_LENGTH'] ?? 0) > 0;
     }
 
     public function has(string $key): bool

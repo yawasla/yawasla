@@ -42,7 +42,7 @@ Le détail est dans `specs/` : lire le fichier concerné avant de travailler sur
 | `modules.md` | format d'un module, noms, blocs, traductions, mise à jour, activation |
 | `admin.md` | layout de l'admin, menu déclaré par les modules, barre du haut, maintenance |
 | `migration.md` | écriture des migrations, `Migrator`, traduction vers SQLite, changement de serveur SQL |
-| `media.md` | médias (images, PDF, audio) : envoi, ré-encodage, accès par slug, variantes, insertion dans un article |
+| `media.md` | médias (images, PDF, audio, vidéo) : envoi, ré-encodage, accès par slug, variantes, insertion dans un article |
 | `subscription.md` | abonnements push et mail, confirmation, digest |
 | `roadmap.md` | ce qui est décidé, dans l'ordre, avec son statut |
 | `ideas.md` | pistes non décidées |
@@ -57,7 +57,7 @@ Règles :
 - Rien de la requête HTTP en nom de colonne, clé Medoo, chemin de fichier ou `redirectExternal()`
 - Pas d'URL absolue en base ; liens des mails depuis le domaine en base, jamais l'en-tête `Host`
 - Pas de JS ni de style inline, pas de CDN : la CSP l'interdit, tout ajout externe doit y être déclaré
-- Uploads : liste blanche restreinte (JPEG, PNG, WebP, PDF, MP3, M4A), type lu dans le contenu ; tout le reste refusé (un SVG ou un HTML exécuterait du JS sur le domaine). Images toujours ré-encodées par GD : `specs/media.md`
+- Uploads : liste blanche restreinte (JPEG, PNG, WebP, PDF, MP3, M4A, MP4, MOV), type lu dans le contenu ; tout le reste refusé (un SVG ou un HTML exécuterait du JS sur le domaine). Images toujours ré-encodées par GD : `specs/media.md`
 - Tout contrôleur `/admin` hérite d'`AbstractAdminController` ; l'accès se déclare dans la route (`auth`), jamais à la main dans le contrôleur
 - Tout POST passe par `Form::validate()` ou `Form::validToken()`
 

@@ -1,0 +1,5 @@
+{% if media.is_published %}
+    <span class="badge text-bg-success">{{ 'Published'|trans }}</span>
+{% else %}
+    <span class="badge text-bg-secondary">{{ 'Unpublished'|trans }}</span>
+{% endif %}

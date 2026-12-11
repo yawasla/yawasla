@@ -25,7 +25,7 @@
 │   ├── functions.php fonctions globales (dump()), chargées par autoload.files de Composer
 │   └── …             Notify/, Seo/ à venir
 ├── modules/
-│   ├── Core/         modules du cœur : Main, Admin, Auth, Install, News, Janaza, Article, Communication
+│   ├── Core/         modules du cœur : Main, Admin, Auth, Install, Media, News, Janaza, Article, Communication
 │   └── Extension/    modules de l'utilisateur
 ├── templates/      index.twig (structure de l'accueil), main.twig (accueil du cœur), custom.twig.example
 ├── specs/          specs détaillées par partie

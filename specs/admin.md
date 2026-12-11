@@ -25,7 +25,8 @@ Déclaré par les modules dans `module.json` (`specs/modules.md`, partie Format)
 - Assemblé depuis les modules actifs : une extension ajoute sa page sans toucher au cœur, un module désactivé disparaît du menu
 - Une entrée n'apparaît que si l'utilisateur peut ouvrir sa route (`auth`) : jamais de lien vers une 403
 - Entrée active : la route en cours ou ses sous-routes (`admin_news_edit` active `admin_news`), la plus précise l'emporte ; libellé traduit par `|trans`
-- Pour l'instant : Tableau de bord, Site, Organisation, Utilisateurs, Modules (`specs/modules.md`). Les autres entrées arrivent avec leurs modules
+- Ordre : Tableau de bord (`admin`) en premier, puis les autres par ordre alphabétique de leur libellé traduit dans la langue de l'interface (`Collator` de l'extension `intl` ; sans elle, comparaison en minuscules sans accents). Aucun ordre à déclarer dans `module.json`
+- Pour l'instant : Tableau de bord, Médias, Modules, Organisations, Site, Utilisateurs (`specs/modules.md`). Les autres entrées arrivent avec leurs modules
 - Version de Yawasla en bas du menu
 
 ## Barre du haut

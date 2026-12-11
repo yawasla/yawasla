@@ -79,6 +79,13 @@ final class Session
         return $flashes;
     }
 
+    public static function close(): void
+    {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+    }
+
     public function regenerate(): void
     {
         session_regenerate_id(true);

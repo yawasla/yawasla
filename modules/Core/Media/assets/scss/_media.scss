@@ -1,0 +1,96 @@
+.media-drop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: 11rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--bs-secondary-color);
+    border: 2px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.media-drop .ph {
+    font-size: 2.5rem;
+}
+
+.media-drop:hover,
+.media-drop:focus-within,
+.media-drop.is-dragover {
+    color: var(--bs-primary-text-emphasis);
+    background-color: var(--bs-primary-bg-subtle);
+    border-color: var(--bs-primary);
+}
+
+.media-drop.is-invalid {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
+.media-drop-input {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.media-drop-name {
+    font-weight: 600;
+    color: var(--bs-body-color);
+    overflow-wrap: anywhere;
+}
+
+.media-drop.is-sending {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.media-pdf {
+    block-size: 75vh;
+}
+
+.media-copy {
+    --bs-btn-color: var(--bs-tertiary-color);
+    --bs-btn-bg: var(--bs-secondary-bg);
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-bg: var(--bs-secondary-bg);
+    --bs-btn-hover-border-color: var(--bs-border-color);
+    --bs-btn-active-color: var(--bs-body-color);
+    --bs-btn-active-bg: var(--bs-secondary-bg);
+    --bs-btn-active-border-color: var(--bs-border-color);
+}
+
+.media-copy.is-copied {
+    --bs-btn-color: var(--bs-success-text-emphasis);
+    --bs-btn-hover-color: var(--bs-success-text-emphasis);
+    --bs-btn-active-color: var(--bs-success-text-emphasis);
+}
+
+@media (max-width: 384.98px) {
+    .media-grid > * {
+        flex: 0 0 auto;
+        inline-size: 100%;
+    }
+}
+
+.media-presets {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.media-preset-thumb {
+    flex: 1 1 0;
+    min-inline-size: 0;
+}
+
+.media-preset-og {
+    flex: calc(1200 / 630) 1 0;
+    min-inline-size: 0;
+}

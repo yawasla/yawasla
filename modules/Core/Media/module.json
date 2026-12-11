@@ -1,0 +1,16 @@
+{
+    "version": "1.0.0",
+    "admin": [
+        {"route": "admin_media", "label": "Media", "icon": "images"}
+    ],
+    "title": {
+        "en": "Media",
+        "fr": "Médias",
+        "ar": "الوسائط"
+    },
+    "description": {
+        "en": "Images, PDF and audio files, shared by link or inserted in articles",
+        "fr": "Images, PDF et fichiers audio, partagés par lien ou insérés dans les articles",
+        "ar": "الصور وملفات PDF والملفات الصوتية، تُشارك برابط أو تُدرج في المقالات"
+    }
+}

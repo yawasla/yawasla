@@ -18,7 +18,7 @@ Ce qui est décidé, dans l'ordre. Une idée de `ideas.md` n'arrive ici qu'une f
 
 ## À faire
 
-1. **Médias** (module `Core/Media`, `specs/media.md`) : images, PDF et audio, envoi, ré-encodage des images, `/media/{slug}` (requêtes partielles pour l'audio), variantes `thumb` et `og`, `[media:<id>]` dans les articles, `news.media_id` et `article.media_id`, suppression
+1. **Médias** (module `Core/Media`, `specs/media.md`) : images, PDF, audio et vidéo, envoi, ré-encodage des images, `/media/{slug}` (requêtes partielles pour l'audio et la vidéo), variantes `thumb` et `og`, `[media:<id>]` dans les articles, `news.media_id` et `article.media_id`, suppression
 2. **News** : saisie dans l'admin, page `/news/{slug}`, Open Graph, bloc d'accueil
 3. **Janaza** : saisie, annulation, archivage, bloc d'accueil
 4. **Article** et catégories
