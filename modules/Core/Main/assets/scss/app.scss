@@ -32,6 +32,9 @@
 
 [data-bs-theme="dark"] {
     @include theme($dark-bg, $dark-bg-soft, $dark-card, $dark-border, $dark-text, $dark-ink-soft, $dark-green, $dark-green-deep, $dark-green);
+    --bs-body-color: #{$dark-body};
+    --bs-body-color-rgb: #{rgb-list($dark-body)};
+    --bs-heading-color: #{$dark-text};
 }
 
 .btn-primary {

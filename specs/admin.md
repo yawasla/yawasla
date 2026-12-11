@@ -157,7 +157,7 @@ Même fonctionnement que les organisations : `Form::validate()`, flash et 303 ve
 **Déplacement** : glisser-déposer par la poignée (SortableJS, `@admin/ts/dashboard.ts`, cachée sans JS). Au lâcher, `POST /admin/dashboard` (CSRF) ; le serveur ne garde que les noms qui ont une carte, sans doublon. Échec : la carte revient, notification d'erreur.
 
 **Cartes du cœur** (5 dernières, état vide sinon, pas encore de lien vers les listes) :
-- `Admin/organizations` : la principale (nom, ville ; l'avertissement des coordonnées incomplètes reste sur la page Organisations seulement), une ligne par secondaire (5 premières par nom, lien vers sa fiche, ville ; « +N autres » au-delà), lien « Gérer ». Visible par tous ; liens vers les fiches et « Gérer » affichés à l'admin seulement (pages `auth: 'admin'` : jamais de lien vers une 403)
+- `Admin/organizations` : la principale (nom, ville ; l'avertissement des coordonnées incomplètes reste sur la page Organisations seulement), une ligne par secondaire active (les désactivées n'y figurent pas ; 5 premières par nom, lien vers sa fiche, ville ; « +N autres » au-delà), lien « Gérer ». Visible par tous ; liens vers les fiches et « Gérer » affichés à l'admin seulement (pages `auth: 'admin'` : jamais de lien vers une 403)
 - `Article/latest` : derniers articles (`Publication::latest('article')`), brouillon signalé
 - `Janaza/latest` : dernières janaza par date de prière, mosquée, annulée ou brouillon signalés (`Janaza\Model\Janaza`)
 - `Communication/subscribers` (large) : abonnés actifs, push, mail, et mail par choix news / janaza / digest (`Communication\Model\Subscription`). Pas encore de colonne de confirmation du mail : compte `is_activated`

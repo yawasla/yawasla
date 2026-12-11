@@ -26,6 +26,7 @@ Schéma créé par `modules/Core/Main/migrations/20261231-01.php`, pour SQLite e
 
 **Organisations** : une installation = un site, celui de la mosquée principale (créée à l'install, `parent_id` NULL). Les mosquées secondaires (`parent_id` = la principale) n'ont pas leur propre site : la principale publie leurs news et janaza.
 - `news.organization_id` et `janaza.organization_id` : la mosquée concernée, choisie à la saisie (seuls contenus envoyés aux abonnés). Articles et médias sont toujours ceux de la principale
+- `news.media_id` et `article.media_id` (`NULL`) : image de la news (aperçu Open Graph, jamais dans les notifications) ou de l'article (couverture et aperçu Open Graph) : `specs/media.md`, partie Image d'une publication
 - `janaza.location` : adresse de la prière copiée à la saisie (préremplie avec celle de la mosquée, modifiable : cimetière, salle…). Une mosquée qui déménage ne change pas l'adresse des janaza passées
 - `organization.is_activated` : une secondaire désactivée garde tout ce qui lui est rattaché ; le code vérifie son statut à la lecture (`specs/admin.md`, partie Organisations)
 - `user.organization_id` : un user ne publie que pour son organisation ; un admin est toujours rattaché à la principale et gère tout (`specs/admin.md`, partie Utilisateurs). Un utilisateur ne change jamais d'organisation, on ne peut que le désactiver

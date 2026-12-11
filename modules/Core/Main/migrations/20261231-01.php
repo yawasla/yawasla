@@ -117,8 +117,10 @@ return new class extends AbstractMigration {
             content VARCHAR(255) NOT NULL,
             digest_sent_at DATETIME NULL,
             digest_included BOOLEAN NOT NULL DEFAULT 0,
+            media_id INT UNSIGNED NULL,
             CONSTRAINT {news_publication_id_fk} FOREIGN KEY (publication_id) REFERENCES {publication} (id),
-            CONSTRAINT {news_organization_id_fk} FOREIGN KEY (organization_id) REFERENCES {organization} (id)
+            CONSTRAINT {news_organization_id_fk} FOREIGN KEY (organization_id) REFERENCES {organization} (id),
+            CONSTRAINT {news_media_id_fk} FOREIGN KEY (media_id) REFERENCES {media} (id)
         )');
         $this->sql('CREATE TABLE {category} (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -134,8 +136,10 @@ return new class extends AbstractMigration {
             validated_at DATETIME NULL,
             digest_sent_at DATETIME NULL,
             digest_included BOOLEAN NOT NULL DEFAULT 0,
+            media_id INT UNSIGNED NULL,
             CONSTRAINT {article_publication_id_fk} FOREIGN KEY (publication_id) REFERENCES {publication} (id),
-            CONSTRAINT {article_category_id_fk} FOREIGN KEY (category_id) REFERENCES {category} (id)
+            CONSTRAINT {article_category_id_fk} FOREIGN KEY (category_id) REFERENCES {category} (id),
+            CONSTRAINT {article_media_id_fk} FOREIGN KEY (media_id) REFERENCES {media} (id)
         )');
         $this->sql('CREATE TABLE {janaza} (
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -158,8 +162,10 @@ return new class extends AbstractMigration {
         $this->sql('CREATE INDEX {media_publication_id} ON {media} (publication_id)');
         $this->sql('CREATE INDEX {news_publication_id} ON {news} (publication_id)');
         $this->sql('CREATE INDEX {news_organization_id} ON {news} (organization_id)');
+        $this->sql('CREATE INDEX {news_media_id} ON {news} (media_id)');
         $this->sql('CREATE INDEX {article_publication_id} ON {article} (publication_id)');
         $this->sql('CREATE INDEX {article_category_id} ON {article} (category_id)');
+        $this->sql('CREATE INDEX {article_media_id} ON {article} (media_id)');
         $this->sql('CREATE INDEX {janaza_publication_id} ON {janaza} (publication_id)');
         $this->sql('CREATE INDEX {janaza_organization_id} ON {janaza} (organization_id)');
     }

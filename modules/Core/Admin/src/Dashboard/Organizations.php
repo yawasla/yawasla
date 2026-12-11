@@ -14,7 +14,10 @@ final class Organizations
     {
         $model = new Organization();
         $main = $model->main();
-        $secondaries = $main === null ? [] : $model->secondaries((int) $main['id']);
+        $secondaries = $main === null ? [] : array_values(array_filter(
+            $model->secondaries((int) $main['id']),
+            static fn (array $organization): bool => (bool) $organization['is_activated'],
+        ));
 
         return [
             'main' => $main,
