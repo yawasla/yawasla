@@ -154,6 +154,13 @@ return new class extends AbstractMigration {
             CONSTRAINT {janaza_publication_id_fk} FOREIGN KEY (publication_id) REFERENCES {publication} (id),
             CONSTRAINT {janaza_organization_id_fk} FOREIGN KEY (organization_id) REFERENCES {organization} (id)
         )');
+        $this->sql('CREATE TABLE {notification} (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            publication_id INT UNSIGNED NOT NULL,
+            channel VARCHAR(20) NOT NULL,
+            sent_at DATETIME NOT NULL,
+            CONSTRAINT {notification_publication_id_fk} FOREIGN KEY (publication_id) REFERENCES {publication} (id)
+        )');
         $this->sql('CREATE INDEX {organization_parent_id} ON {organization} (parent_id)');
         $this->sql('CREATE INDEX {user_organization_id} ON {user} (organization_id)');
         $this->sql('CREATE INDEX {token_user_id} ON {token} (user_id)');
@@ -169,11 +176,12 @@ return new class extends AbstractMigration {
         $this->sql('CREATE INDEX {article_media_id} ON {article} (media_id)');
         $this->sql('CREATE INDEX {janaza_publication_id} ON {janaza} (publication_id)');
         $this->sql('CREATE INDEX {janaza_organization_id} ON {janaza} (organization_id)');
+        $this->sql('CREATE INDEX {notification_publication_id} ON {notification} (publication_id)');
     }
 
     public function down(): void
     {
-        foreach (['janaza', 'article', 'category', 'news', 'media', 'publication', 'token', 'push_subscription', 'email_subscription', 'user', 'organization', 'migration', 'config'] as $table) {
+        foreach (['notification', 'janaza', 'article', 'category', 'news', 'media', 'publication', 'token', 'push_subscription', 'email_subscription', 'user', 'organization', 'migration', 'config'] as $table) {
             $this->sql('DROP TABLE {' . $table . '}');
         }
     }

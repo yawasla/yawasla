@@ -24,7 +24,7 @@ Module `Core/News` : une news est une publication (`publication.type` = `news`),
 - « Enregistrer en brouillon » ou « Publier » (bouton `intent`) ; une fois publiée, « Enregistrer » ou « Dépublier ». Brouillon en premier dans le formulaire : la touche Entrée ne publie jamais. Un brouillon enregistré reste sur sa fiche (303 vers `admin_news_edit`) ; les autres actions reviennent à la liste. Pas de publication programmée
 - Aperçu dans un nouvel onglet, avec le même contenu que la page publique (`news/article.twig`) et un bandeau « Aperçu ». Depuis la liste (GET, brouillons ; une news publiée a « Voir ») : la version enregistrée, pour qui voit la news dans sa liste. Depuis le formulaire (POST, `formaction`, sans JS) : le texte en cours de saisie, rien n'est enregistré. Langue de l'admin, pas celle du site
 - Colonne de droite de la fiche : statut, auteur, organisation, créée le, publiée le, lien public à copier
-- News publiée : modifiable, aucun renvoi. Pas d'avertissement tant que l'envoi ne peut pas être vérifié : il viendra avec la table `notification` (`specs/subscription.md`)
+- News publiée : modifiable, aucun renvoi. Pas d'avertissement tant que l'envoi ne peut pas être vérifié : il viendra avec les envois, d'après la table `notification` (`specs/subscription.md`)
 
 ## Front
 

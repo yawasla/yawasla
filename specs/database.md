@@ -15,6 +15,7 @@ Schéma créé par `modules/Core/Main/migrations/20261231-01.php`, pour SQLite e
 | `category` | catégories des articles |
 | `email_subscription` | abonnés par mail, avec leurs choix (news, janaza, digest) |
 | `push_subscription` | abonnements web push, pour les janaza et les news |
+| `notification` | envois faits (push, mail) d'une news ou d'une janaza : `specs/subscription.md` |
 | `config` | réglages clé / valeur |
 | `migration` | migrations déjà jouées, par module |
 

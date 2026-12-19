@@ -144,6 +144,7 @@ final class News
     public function delete(int $id, int $publicationId): void
     {
         $this->db()->action(function (Medoo $db) use ($id, $publicationId): void {
+            $db->delete('notification', ['publication_id' => $publicationId]);
             $db->delete('news', ['id' => $id]);
             $db->delete('publication', ['id' => $publicationId]);
         });
