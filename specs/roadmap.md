@@ -15,13 +15,13 @@ Ce qui est décidé, dans l'ordre. Une idée de `ideas.md` n'arrive ici qu'une f
 - Site et organisations dans l'admin : page Site (`site_url` vérifiée contre l'adresse ouverte, `config site_url`), principale et secondaires : `specs/admin.md`
 - Modules : activation depuis l'admin et en console, `data/modules.json`, modules verrouillés, dépendances, versions et fin de mise à jour, vidage du cache, désinstallation et corbeille des extensions : `specs/modules.md`
 - Utilisateurs : comptes, deux rôles (admin dans la principale, user limité à son organisation), invitation, « Mon compte », changement d'email, désactivation ; organisations désactivables : `specs/admin.md`
+- Médias : module `Core/Media`, envoi, ré-encodage, `/media/{slug}`, variantes, médiathèque en modal : `specs/media.md` (`[media:<id>]` et couverture : avec Article)
+- News : saisie, brouillon, `/news`, `/news/{slug}`, Open Graph, bloc d'accueil, format des liens : `specs/news.md`
 
 ## À faire
 
-1. **Médias** (module `Core/Media`, `specs/media.md`) : images, PDF, audio et vidéo, envoi, ré-encodage des images, `/media/{slug}` (requêtes partielles pour l'audio et la vidéo), variantes `thumb` et `og`, `[media:<id>]` dans les articles, `news.media_id` et `article.media_id`, suppression
-2. **News** : saisie dans l'admin, page `/news/{slug}`, Open Graph, bloc d'accueil
-3. **Janaza** : saisie, annulation, archivage, bloc d'accueil
-4. **Article** et catégories
-5. **Cron** : une seule tâche chez l'hébergeur (`php bin/console cron`), tâches déclarées par les modules, rattrapage, verrou `flock`, alerte dans l'admin s'il ne tourne pas
-6. **Communication** (module `Core/Communication`, `specs/subscription.md`) : `/feed` en PWA, abonnements push et mail (confirmation par jeton, désinscription), guide iOS, envois par le cron via Brevo, digest, abonnés et réglages dans l'admin
-7. **Release** : archive avec les assets compilés
+1. **Janaza** : saisie, annulation, archivage, bloc d'accueil
+2. **Article** et catégories
+3. **Cron** : une seule tâche chez l'hébergeur (`php bin/console cron`), tâches déclarées par les modules, rattrapage, verrou `flock`, alerte dans l'admin s'il ne tourne pas
+4. **Communication** (module `Core/Communication`, `specs/subscription.md`) : `/feed` en PWA, abonnements push et mail (confirmation par jeton, désinscription), guide iOS, envois par le cron via Brevo, digest, abonnés et réglages dans l'admin
+5. **Release** : archive avec les assets compilés

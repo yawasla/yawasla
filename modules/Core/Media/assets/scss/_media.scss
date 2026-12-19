@@ -94,3 +94,19 @@
     flex: calc(1200 / 630) 1 0;
     min-inline-size: 0;
 }
+
+.media-drop-small {
+    min-block-size: 8rem;
+    padding: 1rem;
+}
+
+.media-field-thumb {
+    inline-size: 8rem;
+    block-size: auto;
+}
+
+.media-picker-item:hover,
+.media-picker-item:focus-visible {
+    border-color: var(--bs-primary);
+    outline: 2px solid var(--bs-primary);
+}

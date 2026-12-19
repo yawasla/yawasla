@@ -1,0 +1,12 @@
+<article class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <p><a href="{{ path('home') }}">{{ siteName }}</a></p>
+        <h1 class="h3 text-break">{{ news.name }}</h1>
+        <p class="small text-body-secondary">{{ news.organization }} · <time datetime="{{ news.published_at|date('Y-m-d') }}">{{ news.published_at|date('d/m/Y') }}</time></p>
+        {% if news.image %}
+            <img class="img-fluid rounded mb-3" src="{{ path('media', {slug: news.image.slug}) }}" alt="{{ news.image.alt }}">
+        {% endif %}
+        <p class="text-break">{{ news.content|nl2br }}</p>
+        <p class="mt-4 mb-0"><a href="{{ path('news_list') }}">{{ 'All news'|trans }}</a></p>
+    </div>
+</article>

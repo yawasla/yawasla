@@ -1,0 +1,11 @@
+{% if newsList %}
+    <section class="container py-4" aria-labelledby="news-title">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8">
+                <h2 class="h4 mb-3" id="news-title">{{ 'Latest news'|trans }}</h2>
+                {% include 'news/list.twig' with {heading: 'h3'} %}
+                <p class="mt-3 mb-0"><a href="{{ path('news_list') }}">{{ 'All news'|trans }}</a></p>
+            </div>
+        </div>
+    </section>
+{% endif %}

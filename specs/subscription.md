@@ -21,6 +21,17 @@ Tout part par le cron (`php bin/console cron`), jamais pendant la requête de l'
 - Abonnements non rattachés à une organisation, pas de filtre par mosquée : on reçoit les contenus de la principale et des secondaires
 - Titre de la notification (et objet du mail) : le nom de la mosquée concernée (`organization_id` de la news ou de la janaza)
 
+**Suivi des envois** (table à créer avec ce module) : `notification`, une ligne par envoi et non par abonné.
+
+| Colonne | Rôle |
+|---|---|
+| `id` | identifiant |
+| `publication_id` | la news ou la janaza |
+| `channel` | `push` ou `mail` |
+| `sent_at` | date de l'envoi |
+
+Une news publiée sans ligne `push` reste à envoyer en push, pareil pour `mail` : une panne de Brevo ne fait pas repartir le push. Plusieurs envois possibles pour une publication (janaza annoncée, puis annulée). Fiche d'une news dans l'admin : avertissement « notification déjà envoyée le …, elle ne peut plus être corrigée » seulement si une ligne existe pour elle. À trancher : reprise d'un envoi coupé au milieu des abonnés.
+
 ## Mail
 
 Table `email_subscription` : un email unique (normalisé en minuscules), choix `news_subscribed`, `janaza_subscribed`, `digest_subscribed`, faits par l'abonné à l'inscription.

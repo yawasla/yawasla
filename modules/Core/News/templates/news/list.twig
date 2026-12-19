@@ -1,0 +1,18 @@
+<ul class="list-unstyled d-grid gap-3 mb-0">
+    {% for item in newsList %}
+        <li>
+            <a class="card shadow-sm text-decoration-none text-body" href="{{ item.url }}">
+                <div class="card-body d-flex gap-3">
+                    {% if item.image %}
+                        <img class="rounded flex-shrink-0 object-fit-cover" src="{{ path('media_preset', {slug: item.image.slug, preset: 'thumb'}) }}" alt="" width="96" height="96" loading="lazy">
+                    {% endif %}
+                    <div class="flex-grow-1 overflow-hidden">
+                        <{{ heading }} class="h6 text-break mb-1">{{ item.name }}</{{ heading }}>
+                        <p class="small text-body-secondary mb-1">{{ item.organization }} · <time datetime="{{ item.published_at|date('Y-m-d') }}">{{ item.published_at|date('d/m/Y') }}</time></p>
+                        <p class="mb-0 text-break">{{ item.content }}</p>
+                    </div>
+                </div>
+            </a>
+        </li>
+    {% endfor %}
+</ul>

@@ -1,5 +1,9 @@
 {
     "version": "1.0.0",
+    "requires": ["Media"],
+    "admin": [
+        {"route": "admin_news", "label": "News", "icon": "newspaper"}
+    ],
     "title": {
         "en": "News",
         "fr": "Actualités",

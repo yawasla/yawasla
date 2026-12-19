@@ -67,12 +67,12 @@
                         </div>
                         <span class="visually-hidden" role="status" data-copy-status data-copied="{{ 'Copied to the clipboard.'|trans }}"></span>
                     </div>
-                    <dl class="small mb-4">
-                        <dt>{{ 'Original name'|trans }}</dt>
-                        <dd class="text-break">{{ media.filename }}</dd>
-                        <dt>{{ 'Type and size'|trans }}</dt>
-                        <dd>{{ media.mime }} · {{ size }}</dd>
-                        <dt>{{ 'Uploaded'|trans }}</dt>
+                    <dl class="mb-4">
+                        <dt class="form-label">{{ 'Original name'|trans }}</dt>
+                        <dd class="mb-3 text-break">{{ media.filename }}</dd>
+                        <dt class="form-label">{{ 'Type and size'|trans }}</dt>
+                        <dd class="mb-3">{{ media.mime }} · {{ size }}</dd>
+                        <dt class="form-label">{{ 'Uploaded'|trans }}</dt>
                         <dd class="mb-0">{{ media.created_at|date('d/m/Y H:i') }}{% if media.author %} · {{ media.author }}{% endif %}</dd>
                     </dl>
                     {% if usage > 0 %}<p class="small text-warning-emphasis">{{ icon('warning') }} {{ 'Used in %count% publications.'|trans({'%count%': usage}) }}</p>{% endif %}

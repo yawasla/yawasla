@@ -1,0 +1,15 @@
+{% set fieldError = form.error(name) %}
+<div class="mb-3" data-media-field role="group" aria-labelledby="field-{{ name }}-label">
+    <div class="form-label" id="field-{{ name }}-label">{{ label }}</div>
+    <input type="hidden" name="{{ name }}" value="{{ media ? media.id : '' }}" data-media-value>
+    <div class="mb-2" data-media-preview{% if not media %} hidden{% endif %}>
+        <img class="media-field-thumb rounded border" src="{{ media ? path('admin_media_preset', {id: media.id, preset: 'thumb'}) : 'data:,' }}" alt="" width="400" height="400" data-media-thumb>
+        <div class="small text-break mt-1" data-media-name>{{ media ? media.name : '' }}</div>
+        {% if media and not media.is_published %}<div class="small text-warning-emphasis" data-media-unpublished>{{ icon('warning') }} {{ 'This image is unpublished: it is not shown on the site.'|trans }}</div>{% endif %}
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#media-picker">{{ icon('images') }} {{ 'Choose an image'|trans }}</button>
+    <button type="button" class="btn btn-sm btn-outline-danger" data-media-remove{% if not media %} hidden{% endif %}>{{ icon('x') }} {{ 'Remove the image'|trans }}</button>
+    <noscript><div class="form-text">{{ 'JavaScript is required to choose an image.'|trans }}</div></noscript>
+    {% if fieldError %}<div class="invalid-feedback d-block">{{ fieldError }}</div>{% endif %}
+    {% if help|default('') %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>

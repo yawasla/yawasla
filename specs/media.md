@@ -86,9 +86,17 @@ Le contenu porte `[media:<id>]`, remplacé à l'affichage :
 `news.media_id` et `article.media_id` (`NULL`, clé étrangère vers `media`) : une image par news ou par article.
 - News : aperçu Open Graph de `/news/{slug}` (variante `og`). Jamais dans les notifications : texte seul
 - Article : image de couverture (l'original) et aperçu Open Graph (variante `og`)
-- Envoyée depuis le formulaire de la news ou de l'article (crée un média, publié avec elle), ou choisie parmi les médias existants
+- Choisie dans la médiathèque, un modal ouvert depuis le formulaire (partie Médiathèque)
 - Image seulement
 - Média dépublié : ni couverture ni `og:image`, jamais d'image cassée
+
+## Médiathèque
+
+Modal partagé par News et Article : `media/admin/picker-field.twig` (champ, dans le formulaire), `media/admin/picker-modal.twig` (modal, hors du formulaire), `@media/ts/picker.ts`. Rien de saisi n'est perdu.
+- `GET /admin/media/picker` (`admin_media_picker`) : images publiées en JSON, recherche `q`, 24 par page
+- `POST /admin/media/picker` (`admin_media_picker_upload`) : ajoute une image (mêmes vérifications que l'envoi, CSRF) et la sélectionne ; publiée dès l'envoi comme tout média, même si la news reste en brouillon
+- Le serveur revérifie à l'enregistrement que le média choisi est une image publiée (ou déjà celle de la news)
+- Images seulement pour l'instant. JS nécessaire : sans lui, la news s'enregistre sans image
 
 ## Suppression
 

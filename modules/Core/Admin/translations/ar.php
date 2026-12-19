@@ -145,4 +145,8 @@ return [
     'Are you sure you want to deactivate %name%? Its publications will be hidden from the site and its users will no longer be able to sign in.' => 'هل أنت متأكد من تعطيل %name%؟ ستُخفى منشوراتها عن الموقع ولن يتمكن مستخدموها من تسجيل الدخول.',
     'Are you sure you want to deactivate %name% (%organization%)? This person will no longer be able to sign in.' => 'هل أنت متأكد من تعطيل %name% (%organization%)؟ لن يتمكن هذا الشخص من تسجيل الدخول بعد الآن.',
     'Only accounts of the main organization can be admins. To make this person an admin, deactivate this account and create one in the main organization.' => 'يمكن فقط لحسابات المنظمة الرئيسية أن تكون مشرفة. لجعل هذا الشخص مشرفًا، عطّل هذا الحساب وأنشئ حسابًا في المنظمة الرئيسية.',
+    'Choose a link format.' => 'اختر صيغة للروابط.',
+    'Link format' => 'صيغة الروابط',
+    'Links already shared keep working if you change it.' => 'تبقى الروابط التي سبقت مشاركتها صالحة إذا غيّرتها.',
+    'eid-prayer' => 'eid-prayer',
 ];

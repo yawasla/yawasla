@@ -1,0 +1,78 @@
+{% extends 'admin/layout.twig' %}
+
+{% block title %}{{ news ? news.name : 'New news item'|trans }}{% endblock %}
+
+{% block head %}{{ parent() }}{{ vite('@main/ts/seo.ts') }}{{ vite('@media/ts/picker.ts') }}{% if news %}{{ vite('@media/ts/media.ts') }}{% endif %}{% endblock %}
+
+{% block actions %}
+    {% if news and news.is_published %}
+        <a class="btn btn-sm btn-outline-secondary" href="{{ news.url }}" target="_blank">{{ icon('arrow-square-out') }} {{ 'View'|trans }}</a>
+    {% endif %}
+{% endblock %}
+
+{% block main %}
+    <div class="row">
+        <div class="col-12 col-lg-9 col-xl-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form method="post" data-shader-ui="form" data-sui-guide action="{{ news ? path('admin_news_edit', {id: news.id}) : path('admin_news_new') }}">
+                        {{ csrf() }}
+                        {% include 'main/partials/form-error.twig' %}
+                        {% if organizations|length > 1 %}
+                            {% include 'admin/users/select.twig' with {name: 'organization_id', label: 'Organization'|trans, options: organizations|map(o => {value: o.id, text: o.parent_id ? o.name : '%name% (main)'|trans({'%name%': o.name})})} %}
+                        {% elseif organizations %}
+                            <input type="hidden" name="organization_id" value="{{ organizations[0].id }}">
+                        {% endif %}
+                        {% include 'main/partials/field.twig' with {name: 'name', label: 'Title'|trans, required: true, maxlength: 255} %}
+                        {% include 'main/partials/field.twig' with {name: 'content', label: 'Text'|trans, multiline: true, required: true, maxlength: 255, counter: 255, help: 'Short text, sent as is in the notification.'|trans} %}
+                        {% include 'media/admin/picker-field.twig' with {name: 'media_id', label: 'Image (optional)'|trans, help: 'Shown in the sharing preview (WhatsApp, Facebook…), never in the notification.'|trans} %}
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if news and news.is_published %}
+                                <button type="submit" class="btn btn-primary" name="intent" value="save">{{ 'Save'|trans }}</button>
+                                <button type="submit" class="btn btn-outline-secondary" name="intent" value="unpublish">{{ icon('eye-slash') }} {{ 'Unpublish'|trans }}</button>
+                            {% else %}
+                                <button type="submit" class="btn btn-outline-primary" name="intent" value="save">{{ 'Save as draft'|trans }}</button>
+                                <button type="submit" class="btn btn-primary" name="intent" value="publish">{{ 'Publish'|trans }}</button>
+                            {% endif %}
+                            <button type="submit" class="btn btn-outline-secondary" formaction="{{ news ? path('admin_news_preview', {id: news.id}) : path('admin_news_preview_new') }}" formtarget="_blank">{{ icon('eye') }} {{ 'Preview'|trans }}</button>
+                            {% if news %}
+                                <button type="submit" form="news-delete" class="btn btn-outline-danger ms-auto">{{ icon('trash') }} {{ 'Delete'|trans }}</button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% if news %}
+                <form method="post" id="news-delete" action="{{ path('admin_news_delete', {id: news.id}) }}" data-confirm="{{ 'Delete “%name%” permanently? Its link will no longer work.'|trans({'%name%': news.name}) }}">{{ csrf() }}</form>
+            {% endif %}
+        </div>
+        {% if news %}
+            <div class="col-12 col-lg-3 col-xl-3 mt-4 mt-lg-0">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <dl class="mb-0">
+                            <dt class="form-label">{{ 'Status'|trans }}</dt>
+                            <dd class="mb-3">{% include 'news/admin/status.twig' with {item: news} %}</dd>
+                            <dt class="form-label">{{ 'Author'|trans }}</dt>
+                            <dd class="mb-3 text-break">{{ news.author }}</dd>
+                            <dt class="form-label">{{ 'Organization'|trans }}</dt>
+                            <dd class="mb-3 text-break">{{ news.organization }}</dd>
+                            <dt class="form-label">{{ 'Created on'|trans }}</dt>
+                            <dd class="mb-3">{{ news.created_at|date('d/m/Y H:i') }}</dd>
+                            <dt class="form-label">{{ 'Published on'|trans }}</dt>
+                            <dd class="mb-3">{{ news.published_at ? news.published_at|date('d/m/Y H:i') : '—' }}</dd>
+                        </dl>
+                        <label class="form-label" for="news-url">{{ 'Public link'|trans }}</label>
+                        <div class="input-group">
+                            <input class="form-control" id="news-url" type="text" value="{{ url }}" readonly>
+                            <button class="btn media-copy" type="button" data-copy="news-url" aria-label="{{ 'Copy the link'|trans }}" title="{{ 'Copy the link'|trans }}" hidden>{{ icon('copy') }}</button>
+                        </div>
+                        <span class="visually-hidden" role="status" data-copy-status data-copied="{{ 'Copied to the clipboard.'|trans }}"></span>
+                        {% if not news.is_published %}<div class="form-text text-warning-emphasis">{{ 'This link works only once the news item is published.'|trans }}</div>{% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    {% include 'media/admin/picker-modal.twig' %}
+{% endblock %}

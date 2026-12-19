@@ -56,9 +56,9 @@ final class Media
     }
 
     /** @return list<array<string, mixed>> */
-    public function page(int $page, int $perPage, string $search = ''): array
+    public function page(int $page, int $perPage, string $search = '', string $publishedKind = ''): array
     {
-        [$where, $map] = $this->search($search);
+        [$where, $map] = $this->search($search, $publishedKind);
         $rows = $this->db()->select('media', self::JOIN, self::COLUMNS, Medoo::raw(
             $where . ' ORDER BY <publication.created_at> DESC, <media.id> DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage),
             $map,
@@ -67,9 +67,9 @@ final class Media
         return array_map($this->row(...), $rows ?? []);
     }
 
-    public function count(string $search = ''): int
+    public function count(string $search = '', string $publishedKind = ''): int
     {
-        [$where, $map] = $this->search($search);
+        [$where, $map] = $this->search($search, $publishedKind);
 
         return (int) $this->db()->count('media', self::JOIN, 'media.id', Medoo::raw($where, $map));
     }
@@ -158,18 +158,23 @@ final class Media
     }
 
     /** @return array{string, array<string, string>} */
-    private function search(string $search): array
+    private function search(string $search, string $publishedKind): array
     {
-        if ($search === '') {
-            return ['', []];
+        $conditions = [];
+        $map = [];
+
+        if ($search !== '') {
+            $search = mb_strtolower($search);
+            $conditions[] = '(INSTR(LOWER(<publication.name>), :search_name) > 0 OR INSTR(LOWER(<media.filename>), :search_filename) > 0)';
+            $map += [':search_name' => $search, ':search_filename' => $search];
         }
 
-        $search = mb_strtolower($search);
+        if ($publishedKind !== '') {
+            $conditions[] = '<publication.is_published> = 1 AND <media.mime> LIKE :kind';
+            $map[':kind'] = $publishedKind . '/%';
+        }
 
-        return [
-            'WHERE (INSTR(LOWER(<publication.name>), :search_name) > 0 OR INSTR(LOWER(<media.filename>), :search_filename) > 0)',
-            [':search_name' => $search, ':search_filename' => $search],
-        ];
+        return [$conditions === [] ? '' : 'WHERE ' . implode(' AND ', $conditions), $map];
     }
 
     /**

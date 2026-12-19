@@ -26,7 +26,7 @@ Déclaré par les modules dans `module.json` (`specs/modules.md`, partie Format)
 - Une entrée n'apparaît que si l'utilisateur peut ouvrir sa route (`auth`) : jamais de lien vers une 403
 - Entrée active : la route en cours ou ses sous-routes (`admin_news_edit` active `admin_news`), la plus précise l'emporte ; libellé traduit par `|trans`
 - Ordre : Tableau de bord (`admin`) en premier, puis les autres par ordre alphabétique de leur libellé traduit dans la langue de l'interface (`Collator` de l'extension `intl` ; sans elle, comparaison en minuscules sans accents). Aucun ordre à déclarer dans `module.json`
-- Pour l'instant : Tableau de bord, Médias, Modules, Organisations, Site, Utilisateurs (`specs/modules.md`). Les autres entrées arrivent avec leurs modules
+- Pour l'instant : Tableau de bord, Actualités, Médias, Modules, Organisations, Site, Utilisateurs (`specs/modules.md`). Les autres entrées arrivent avec leurs modules
 - Version de Yawasla en bas du menu
 
 ## Barre du haut
@@ -67,6 +67,7 @@ Deux pages de `Core/Admin`, `auth: 'admin'`, au menu (`globe`, `buildings`) :
 
 **Site** : `site_url`, `site_name`, `site_description` dans `config` (`Setting::get()` / `set()`), avec le guide SEO de l'install.
 - `site_url` ne sert qu'aux liens des mails : fausse, elle bloque la connexion. Acceptée seulement si identique à l'adresse où l'admin est ouvert (`Host` sert à cette vérification, jamais aux liens)
+- `url_format` : format des liens des publications (`specs/news.md`), hors de l'install (`id` par défaut)
 - Secours : `php bin/console config site_url <url>`
 - À droite du formulaire (dessous sur mobile), une carte à part (outils de dev, rarement utilisés, hors de la barre du haut) : interrupteur « Maintenance », allumé quand le site l'est, et « Vider le cache » (`Yawasla\Core\Cache::clear()`, partagé avec `cache:clear`) : `SystemController`, `POST /admin/maintenance` et `/admin/cache`, admin uniquement, CSRF, flash
 - Retour sur la page d'origine par le champ `back` : accepté seulement s'il commence par `/admin` (après le préfixe d'installation), sinon accueil de l'admin, et toujours via `redirect()`

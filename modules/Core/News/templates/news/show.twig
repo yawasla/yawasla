@@ -1,10 +1,26 @@
 {% extends 'main/layout.twig' %}
 
-{% block title %}Actualité{% endblock %}
+{% block title %}{{ news.name }} · {{ siteName }}{% endblock %}
+
+{% block head %}
+    <meta name="description" content="{{ news.content }}">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="{{ siteName }}">
+    <meta property="og:title" content="{{ news.name }}">
+    <meta property="og:description" content="{{ news.content }}">
+    <meta property="og:url" content="{{ url }}">
+    {% if ogImage %}
+        <meta property="og:image" content="{{ ogImage }}">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        {% if news.image.alt %}<meta property="og:image:alt" content="{{ news.image.alt }}">{% endif %}
+    {% endif %}
+    <meta name="twitter:card" content="{{ ogImage ? 'summary_large_image' : 'summary' }}">
+{% endblock %}
 
 {% block content %}
-    <main>
-        <h1>{{ block('title') }}</h1>
-        <p>{{ 'Page under construction.'|trans }}</p>
+    <main class="container py-4">
+        {% include 'news/article.twig' %}
     </main>
 {% endblock %}

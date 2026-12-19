@@ -130,6 +130,11 @@ final class Upload
         return null;
     }
 
+    public function isImage(): bool
+    {
+        return $this->image !== null;
+    }
+
     /** @return array{path: string, mime: string, size: int} */
     public function store(): array
     {

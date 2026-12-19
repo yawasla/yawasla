@@ -25,6 +25,8 @@ final class MediaAdminController extends AbstractAdminController
 {
     private const PER_PAGE = 50;
 
+    private const PICKER_PER_PAGE = 24;
+
     private const SEARCH_MAX = 100;
 
     private const ALT = ['alt' => ['max' => 255]];
@@ -40,25 +42,13 @@ final class MediaAdminController extends AbstractAdminController
             $upload = $this->upload($form);
 
             if ($upload !== null) {
-                $file = $request->file('file') ?? throw new \LogicException('Missing file');
-                $filename = $this->filename($file['name']);
-                $name = $this->defaultName($filename);
-                $stored = $upload->store();
-
-                try {
-                    $model->create((int) Auth::getInstance()->user()['id'], $name, $this->slug($model, $name), $filename, $stored);
-                } catch (\Throwable $e) {
-                    Storage::remove($stored['path']);
-
-                    throw $e;
-                }
+                $name = $this->add($model, $upload)['name'];
 
                 return $this->done('%name% added.', ['%name%' => $name], Router::getInstance()->path('admin_media'));
             }
         }
 
-        $search = trim($request->param('q') ?? '');
-        $search = mb_check_encoding($search, 'UTF-8') ? mb_substr($search, 0, self::SEARCH_MAX) : '';
+        $search = $this->search($request->param('q') ?? '');
         $page = $request->param('page') ?? '1';
         $page = preg_match('/^[1-9]\d{0,8}$/D', $page) ? (int) $page : 0;
         $total = $model->count($search);
@@ -78,6 +68,39 @@ final class MediaAdminController extends AbstractAdminController
             'pages' => $pages,
             'limit' => Upload::size(Upload::limit()),
         ]);
+    }
+
+    #[Route('/picker', name: 'admin_media_picker', methods: ['GET'])]
+    public function picker(): string
+    {
+        $model = new Media();
+        $request = Request::getInstance();
+        $search = $this->search($request->param('q') ?? '');
+        $total = $model->count($search, 'image');
+        $pages = max(1, (int) ceil($total / self::PICKER_PER_PAGE));
+        $page = $request->param('page') ?? '1';
+        $page = preg_match('/^[1-9]\d{0,8}$/D', $page) ? min((int) $page, $pages) : 1;
+
+        return $this->json([
+            'items' => array_map($this->pickerItem(...), $model->page($page, self::PICKER_PER_PAGE, $search, 'image')),
+            'page' => $page,
+            'pages' => $pages,
+        ]);
+    }
+
+    #[Route('/picker', name: 'admin_media_picker_upload', methods: ['POST'])]
+    public function pickerUpload(): string
+    {
+        $form = new Form([]);
+        $upload = $this->upload($form, true);
+
+        if ($upload === null) {
+            http_response_code(422);
+
+            return $this->json(['error' => $form->error('file') ?: $form->error(Form::GLOBAL_ERROR)]);
+        }
+
+        return $this->json(['item' => $this->pickerItem($this->add(new Media(), $upload))]);
     }
 
     #[Route('/{id}', name: 'admin_media_show', methods: ['GET'])]
@@ -238,7 +261,54 @@ final class MediaAdminController extends AbstractAdminController
         return $media;
     }
 
-    private function upload(Form $form): ?Upload
+    private function search(string $search): string
+    {
+        $search = trim($search);
+
+        return mb_check_encoding($search, 'UTF-8') ? mb_substr($search, 0, self::SEARCH_MAX) : '';
+    }
+
+    /** @return array{id: int, name: string} */
+    private function add(Media $model, Upload $upload): array
+    {
+        $file = Request::getInstance()->file('file') ?? throw new \LogicException('Missing file');
+        $filename = $this->filename($file['name']);
+        $name = $this->defaultName($filename);
+        $stored = $upload->store();
+
+        try {
+            $id = $model->create((int) Auth::getInstance()->user()['id'], $name, $this->slug($model, $name), $filename, $stored);
+        } catch (\Throwable $e) {
+            Storage::remove($stored['path']);
+
+            throw $e;
+        }
+
+        return ['id' => $id, 'name' => $name];
+    }
+
+    /**
+     * @param array<string, mixed> $media
+     * @return array{id: int, name: string, thumb: string}
+     */
+    private function pickerItem(array $media): array
+    {
+        return [
+            'id' => $media['id'],
+            'name' => $media['name'],
+            'thumb' => Router::getInstance()->path('admin_media_preset', ['id' => $media['id'], 'preset' => 'thumb']),
+        ];
+    }
+
+    /** @param array<string, mixed> $data */
+    private function json(array $data): string
+    {
+        header('Content-Type: application/json');
+
+        return json_encode($data, JSON_THROW_ON_ERROR);
+    }
+
+    private function upload(Form $form, bool $imageOnly = false): ?Upload
     {
         $request = Request::getInstance();
 
@@ -257,6 +327,10 @@ final class MediaAdminController extends AbstractAdminController
         $file = $request->file('file');
         $upload = $file === null ? null : new Upload($file);
         $error = $upload === null ? Translator::getInstance()->trans('Choose a file.') : $upload->check();
+
+        if ($error === null && $imageOnly && !$upload?->isImage()) {
+            $error = Translator::getInstance()->trans('Choose an image: JPEG, PNG or WebP.');
+        }
 
         if ($error !== null) {
             $form->addError('file', $error);

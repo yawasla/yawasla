@@ -1,0 +1,17 @@
+{% extends 'main/layout.twig' %}
+
+{% block title %}{{ 'Preview'|trans }} · {{ news.name }}{% endblock %}
+
+{% block maintenance_banner %}
+    <div class="alert alert-info rounded-0 border-0 m-0 py-2 text-center small" role="status">{{ icon('eye') }} {{ 'Preview: this is not visible on the site.'|trans }}</div>
+{% endblock %}
+
+{% block fabs %}
+    {% include 'main/partials/theme-toggle.twig' %}
+{% endblock %}
+
+{% block content %}
+    <main class="container py-4">
+        {% include 'news/article.twig' %}
+    </main>
+{% endblock %}

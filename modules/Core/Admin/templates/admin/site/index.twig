@@ -13,6 +13,11 @@
                         {{ csrf() }}
                         {% include 'main/partials/form-error.twig' %}
                         {% include 'main/partials/site-fields.twig' with {urlHelp: 'All email links depend on it. To change it, open the admin from the new address.'|trans} %}
+                        {% include 'admin/users/select.twig' with {name: 'url_format', label: 'Link format'|trans, options: [
+                            {value: 'id', text: '/news/42-' ~ 'eid-prayer'|trans},
+                            {value: 'year', text: '/news/' ~ 'now'|date('Y') ~ '/42-' ~ 'eid-prayer'|trans},
+                            {value: 'month', text: '/news/' ~ 'now'|date('Y-m') ~ '/42-' ~ 'eid-prayer'|trans},
+                        ], help: 'Links already shared keep working if you change it.'|trans} %}
                         <button type="submit" class="btn btn-primary">{{ 'Save'|trans }}</button>
                     </form>
                 </div>
